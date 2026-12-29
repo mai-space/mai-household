@@ -1,35 +1,29 @@
 # Mai Household
 
-Haushalts-App für Paare, Familien und WGs — **lokal, ohne Konto, ohne Cloud**.
+Haushalts-App für Paare, Familien und WGs — **lokal zuerst, ohne Pflicht-Konto**.
+Rezepte, Wochenplan und Einkaufsliste stecken jetzt in der App *Meal Prep*.
 
-- **Einkauf:** eine Liste für alle; Artikel landen automatisch in der
-  richtigen Abteilung (Wörterbuch + eigene Historie). Läden (Aldi, HIT, Rewe,
-  Netto, eigene) als Filter; **Ladenmodus** zeigt nur, was es dort gibt, in
-  Gang-Reihenfolge — die Reihenfolge lernt aus dem Abhaken. Spracheingabe:
-  „Zwei Liter Milch, Eier und Spülmittel bei Rewe“.
-- **Aufgaben:** Staubsaugen, Boden wischen, Müll … „alle N Tage nach letzter
-  Erledigung“, feste Wochentage oder einmalig; reihum; Frische-Balken statt
-  roter Zähler; Müllkalender (auch `.ics`-Import) mit Erinnerung am Vorabend;
-  Ausgleichs-Ansicht „Wer hat was gemacht“.
-- **Küche:** Rezeptbuch (Portionen skalieren, Tipps, Familiengeschichte,
-  Sammlungen), ganzes Rezept als Text einfügen, Kochmodus mit Timern,
-  Wochenplan → Zutaten der Woche auf die Einkaufsliste.
-- **Teilen:** QR-Code zeigen/scannen; danach gleichen sich die Geräte im
-  selben WLAN direkt ab (UDP-Suche + HTTP, AES-256-GCM mit dem
-  Haushaltsschlüssel aus dem QR-Code). Kein Server.
-- **Homescreen-Widgets (Android):** Aufgaben heute, Einkaufsliste und
-  Essensplan — frei skalierbar (kleine Zeile bis große Liste), direkt
-  abhaken; „+“ und Mikrofon öffnen die Eingabe. Abgehaktes trägt die App
-  beim nächsten Öffnen ein (`lib/home_widgets/`,
-  `android/…/widgets/`).
-- **Uhr (Wear OS):** dieselben drei Ansichten als Kacheln und
-  Zifferblatt-Komplikationen, dazu eine kleine Liste auf der Uhr; Aufgaben
-  und Einkäufe direkt am Handgelenk abhaken. Eigenes APK
+- **Aufgaben:** Staubsaugen, Boden wischen, Bettwäsche … „alle N Tage nach
+  letzter Erledigung“, feste Wochentage oder einmalig; reihum; Frische-Balken
+  statt roter Zähler; Filter nach Person; Ausgleichs-Ansicht „Wer hat was
+  gemacht“ und **Fair verteilen** (eigene Rechnung, auf Wunsch mit KI).
+- **Wäsche:** Waschgang mit Programm starten, Erinnerung bei Ende an die
+  zuständige Person, dann aufhängen/Trockner und wegräumen.
+- **Müll:** Abfuhrkalender (auch `.ics`-Import) mit Erinnerung am Vorabend.
+- **Profile:** jede Person (Erwachsene, Kinder, Haustiere) als Profil — geteilt
+  mit den anderen Mai-Apps.
+- **Teilen:** entweder direkt im selben WLAN per QR-Code (kein Server) oder
+  über den selbst gehosteten **Familienserver** [Mai Hub](https://github.com/mai-space/app-hub)
+  — Ende-zu-Ende-verschlüsselt, der Server sieht keinen Klartext.
+- **KI (optional):** über das KI-Gateway des Familienservers, aus bis zur
+  ausdrücklichen Zustimmung; überträgt nur Kürzel statt Namen.
+- **Homescreen-Widgets (Android):** *Aufgaben heute* (direkt abhaken) und
+  *Wäsche* (was läuft, was jetzt dran ist) — frei skalierbar
+  (`lib/home_widgets/`, `android/…/widgets/`).
+- **Uhr (Wear OS):** Aufgaben und Wäsche als Kacheln und
+  Zifferblatt-Komplikationen; Aufgaben am Handgelenk abhaken. Eigenes APK
   (`android/wear`, CI-Artefakt `mai-household-wear.apk`) mit derselben
-  Signatur wie die Telefon-App; Daten kommen über die gekoppelte
-  Verbindung (Datenschicht der Play-Dienste, `android/…/wear/WearBridge.kt`),
-  die Uhr-App hat keine Netzberechtigung. Abgehaktes landet in derselben
-  Warteliste wie bei den Widgets.
+  Signatur; Daten über die gekoppelte Verbindung, ohne Netzberechtigung.
 
 Konzept und UX-Begründung: [`project-docs/KONZEPT.md`](project-docs/KONZEPT.md)
 

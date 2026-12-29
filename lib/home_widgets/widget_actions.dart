@@ -3,9 +3,7 @@ import 'dart:convert';
 import '../data/app_database.dart';
 import '../data/data_context.dart';
 import '../data/repositories/chore_repository.dart';
-import '../data/repositories/shopping_repository.dart';
 import '../domain/chores/schedule.dart';
-import '../domain/shopping/store_order.dart';
 
 /// Was auf dem Homescreen abgehakt wurde, solange die App nicht lief.
 ///
@@ -16,12 +14,12 @@ import '../domain/shopping/store_order.dart';
 class WidgetAction {
   const WidgetAction(this.kind, this.id, this.at);
 
-  /// `shop` (Artikel gekauft) oder `chore` (Aufgabe erledigt).
+  /// `chore` (Aufgabe erledigt). Ältere Markierungen anderer Art (`shop`
+  /// aus der Vorabversion) werden übersprungen.
   final String kind;
   final String id;
   final DateTime at;
 
-  static const shop = 'shop';
   static const chore = 'chore';
 
   /// Liest die Liste der nativen Seite; Unbekanntes wird übersprungen.
@@ -56,21 +54,9 @@ Future<int> applyWidgetActions(
   List<WidgetAction> actions,
 ) async {
   var applied = 0;
-  final shopping = ShoppingRepository(ctx);
   final chores = ChoreRepository(ctx);
   for (final a in actions) {
     switch (a.kind) {
-      case WidgetAction.shop:
-        final item = await (ctx.db.select(
-          ctx.db.shoppingItems,
-        )..where((t) => t.id.equals(a.id))).getSingleOrNull();
-        if (item == null ||
-            item.deleted ||
-            item.status == ItemStatus.done.index) {
-          continue;
-        }
-        await shopping.setStatus(item, ItemStatus.done, at: a.at);
-        applied++;
       case WidgetAction.chore:
         final chore = await (ctx.db.select(
           ctx.db.chores,

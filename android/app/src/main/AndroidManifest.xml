@@ -1,13 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Teilen im Haushalt: direkte Verbindung zwischen Geräten im selben
-         WLAN (kein Server, keine Cloud). Android verlangt INTERNET für jeden
-         Socket, auch im lokalen Netz. -->
+    <!-- Teilen in der Familie: entweder direkt zwischen Geräten im selben
+         WLAN oder – nur wenn eingerichtet – über den selbst gehosteten
+         Familienserver (Mai Hub, Ende-zu-Ende-verschlüsselt). Ohne Server
+         gibt es keinen Netzverkehr nach außen. Android verlangt INTERNET für
+         jeden Socket, auch im lokalen Netz. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
-    <!-- Einkaufsliste per Sprache (nur auf Tastendruck). -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- QR-Code eines anderen Geräts scannen. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
@@ -21,7 +21,8 @@
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config">
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
@@ -35,7 +36,7 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <!-- Homescreen-Widgets: Aufgaben heute, Einkaufsliste, Essensplan. -->
+        <!-- Homescreen-Widgets: Aufgaben heute, Wäsche. -->
         <receiver
             android:name=".widgets.ChoresWidgetProvider"
             android:exported="false"
@@ -48,26 +49,15 @@
                 android:resource="@xml/widget_chores_info" />
         </receiver>
         <receiver
-            android:name=".widgets.ShoppingWidgetProvider"
+            android:name=".widgets.LaundryWidgetProvider"
             android:exported="false"
-            android:label="@string/widget_shopping_label">
+            android:label="@string/widget_laundry_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_shopping_info" />
-        </receiver>
-        <receiver
-            android:name=".widgets.MealsWidgetProvider"
-            android:exported="false"
-            android:label="@string/widget_meals_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_meals_info" />
+                android:resource="@xml/widget_laundry_info" />
         </receiver>
         <!-- Uhr (Wear OS): Abgehaktes von der Uhr-App (android/wear). -->
         <service
@@ -124,10 +114,6 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
-        </intent>
-        <!-- Spracherkennung (speech_to_text) ab Android 11 -->
-        <intent>
-            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

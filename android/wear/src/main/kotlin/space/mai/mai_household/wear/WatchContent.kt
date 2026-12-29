@@ -2,16 +2,19 @@ package space.mai.mai_household.wear
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
-/** Die drei Ansichten der Uhr — wie die Homescreen-Widgets. */
+/** Die Ansichten der Uhr — wie die Homescreen-Widgets. */
 enum class Section(
-    /** Art in der Warteliste (`chore`/`shop`); Essen ist nicht abhakbar. */
+    /** Art in der Warteliste (`chore`); Wäsche ist nicht abhakbar. */
     val kind: String?,
 ) {
     CHORES(KIND_CHORE),
-    SHOPPING(KIND_SHOP),
-    MEALS(null),
+    LAUNDRY(null),
     ;
 
     companion object {
@@ -20,9 +23,8 @@ enum class Section(
 }
 
 const val KIND_CHORE = "chore"
-const val KIND_SHOP = "shop"
 
-/** Eine Zeile. Bei Essen ist [subtitle] der Tag. */
+/** Eine Zeile. Bei Wäsche ist [subtitle] der Zustand. */
 data class Row(
     val id: String,
     val title: String,
@@ -35,7 +37,7 @@ data class SectionModel(
     val section: Section,
     val title: String,
     val rows: List<Row>,
-    /** Offene Einträge insgesamt (Einkauf: auch über die Liste hinaus). */
+    /** Offene Einträge (Wäsche: was jetzt zu tun ist). */
     val open: Int,
     val empty: String,
     /** Müllabfuhr heute/morgen (nur Aufgaben). */
@@ -56,12 +58,12 @@ object WatchContent {
         section: Section,
         today: LocalDate,
         checked: (kind: String, id: String) -> Boolean,
+        now: Long = System.currentTimeMillis(),
     ): SectionModel {
         val labels = snapshot.optJSONObject("labels") ?: JSONObject()
         return when (section) {
             Section.CHORES -> chores(snapshot, labels, today, checked)
-            Section.SHOPPING -> shopping(snapshot, labels, checked)
-            Section.MEALS -> meals(snapshot, labels, today)
+            Section.LAUNDRY -> laundry(snapshot, labels, now)
         }
     }
 
@@ -69,7 +71,6 @@ object WatchContent {
     fun keys(snapshot: JSONObject): Set<String> {
         val out = HashSet<String>()
         for (c in objects(snapshot.optJSONArray("chores"))) out.add(key(KIND_CHORE, c.optString("id")))
-        for (i in objects(snapshot.optJSONArray("shopping"))) out.add(key(KIND_SHOP, i.optString("id")))
         return out
     }
 
@@ -120,80 +121,41 @@ object WatchContent {
         return null
     }
 
-    private fun shopping(
-        snapshot: JSONObject,
-        labels: JSONObject,
-        checked: (String, String) -> Boolean,
-    ): SectionModel {
-        val rows = ArrayList<Row>()
-        for (i in objects(snapshot.optJSONArray("shopping"))) {
-            val id = i.optString("id")
-            if (id.isEmpty()) continue
-            val subtitle = listOfNotNull(
-                if (i.optBoolean("notFound")) labels.optString("notFound") else null,
-                i.text("detail"),
-            ).filter { it.isNotEmpty() }.joinToString(" · ")
-            rows.add(Row(id, i.optString("name"), subtitle.ifEmpty { null }, checked(KIND_SHOP, id)))
-        }
-        val total = snapshot.optInt("shoppingCount", rows.size)
-        val open = (total - rows.count { it.checked }).coerceAtLeast(0)
-        val names = rows.filter { !it.checked }.take(5).joinToString(", ") { it.title }
-        return SectionModel(
-            section = Section.SHOPPING,
-            title = labels.optString("shopping"),
-            rows = rows,
-            open = open,
-            empty = labels.optString("shoppingEmpty"),
-            banner = null,
-            line = names.ifEmpty { labels.optString("shoppingEmpty") },
-        )
-    }
-
-    private fun meals(snapshot: JSONObject, labels: JSONObject, today: LocalDate): SectionModel {
-        val todayKey = today.toString()
-        val tomorrowKey = today.plusDays(1).toString()
-        val weekdays = labels.optJSONArray("weekdays")
-        val rows = ArrayList<Row>()
-        val todayMeals = ArrayList<String>()
-        val tomorrowMeals = ArrayList<String>()
-        for (m in objects(snapshot.optJSONArray("meals"))) {
-            val day = m.optString("day")
-            if (day < todayKey) continue
-            val title = m.optString("title")
-            val dayLabel = when (day) {
-                todayKey -> labels.optString("today")
-                tomorrowKey -> labels.optString("tomorrow")
-                else -> weekdayOf(day, weekdays) ?: day
+    /**
+     * Laufende Waschgänge, wie das Wäsche-Widget: Zustand aus Stufe und
+     * `endsAt`, zuerst was jetzt zu tun ist (aufhängen, wegräumen).
+     */
+    private fun laundry(snapshot: JSONObject, labels: JSONObject, now: Long): SectionModel {
+        val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        val rows = ArrayList<Pair<Int, Row>>()
+        for (l in objects(snapshot.optJSONArray("laundry"))) {
+            val id = l.optString("id")
+            val stage = l.optString("stage")
+            if (id.isEmpty() || stage == "done") continue
+            val endsAt = l.optLong("endsAt")
+            val over = now >= endsAt
+            val until = Instant.ofEpochMilli(endsAt).atZone(ZoneId.systemDefault()).format(time)
+            val (rank, state) = when {
+                stage == "washing" && over -> 0 to labels.optString("laundryReadyToHang")
+                stage == "washing" -> 2 to labels.optString("laundryWashingUntil").replace("%s", until)
+                over -> 1 to labels.optString("laundryReadyToPutAway")
+                else -> 3 to labels.optString("laundryDryingUntil").replace("%s", until)
             }
-            if (day == todayKey) todayMeals.add(title)
-            if (day == tomorrowKey) tomorrowMeals.add(title)
-            rows.add(Row("$day:${rows.size}", title, dayLabel, checked = false))
+            val who = if (l.optBoolean("mine") || l.isNull("assignee")) null else l.optString("assignee").ifEmpty { null }
+            val subtitle = listOfNotNull(state, who).joinToString(" · ")
+            rows.add(rank to Row(id, l.optString("label"), subtitle, checked = false))
         }
-        val line = when {
-            todayMeals.isNotEmpty() -> todayMeals.joinToString(" · ")
-            tomorrowMeals.isNotEmpty() ->
-                labels.optString("tomorrow") + ": " + tomorrowMeals.joinToString(" · ")
-            else -> labels.optString("mealsEmpty")
-        }
+        val sorted = rows.sortedBy { it.first }.map { it.second }
+        val first = sorted.firstOrNull()
         return SectionModel(
-            section = Section.MEALS,
-            title = labels.optString("meals"),
-            rows = rows,
-            open = todayMeals.size,
-            empty = labels.optString("mealsEmpty"),
+            section = Section.LAUNDRY,
+            title = labels.optString("laundry"),
+            rows = sorted,
+            open = rows.count { it.first <= 1 },
+            empty = labels.optString("laundryEmpty"),
             banner = null,
-            line = line,
+            line = first?.let { it.title + " · " + it.subtitle } ?: labels.optString("laundryEmpty"),
         )
-    }
-
-    /** Wochentag (Mo = 0) in der App-Sprache. */
-    private fun weekdayOf(day: String, weekdays: JSONArray?): String? {
-        if (weekdays == null || weekdays.length() < 7) return null
-        return try {
-            weekdays.optString(LocalDate.parse(day).dayOfWeek.value - 1)
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private fun objects(array: JSONArray?): List<JSONObject> {

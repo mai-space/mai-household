@@ -460,7 +460,7 @@ class SyncService {
 
   Future<String> _myName() async {
     final me = await (ctx.db.select(
-      ctx.db.members,
+      ctx.db.profiles,
     )..where((t) => t.id.equals(ctx.memberId))).getSingleOrNull();
     return me?.name ?? '';
   }

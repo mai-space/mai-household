@@ -236,113 +236,11 @@ abstract class AppLocalizations {
   /// **'Ich habe eine Sicherung'**
   String get onboardingRestore;
 
-  /// No description provided for @depProduce.
+  /// No description provided for @backupTooOld.
   ///
   /// In de, this message translates to:
-  /// **'Obst & Gemüse'**
-  String get depProduce;
-
-  /// No description provided for @depBakery.
-  ///
-  /// In de, this message translates to:
-  /// **'Brot & Backwaren'**
-  String get depBakery;
-
-  /// No description provided for @depDairy.
-  ///
-  /// In de, this message translates to:
-  /// **'Kühlregal'**
-  String get depDairy;
-
-  /// No description provided for @depMeat.
-  ///
-  /// In de, this message translates to:
-  /// **'Fleisch & Wurst'**
-  String get depMeat;
-
-  /// No description provided for @depFish.
-  ///
-  /// In de, this message translates to:
-  /// **'Fisch'**
-  String get depFish;
-
-  /// No description provided for @depFrozen.
-  ///
-  /// In de, this message translates to:
-  /// **'Tiefkühl'**
-  String get depFrozen;
-
-  /// No description provided for @depPasta.
-  ///
-  /// In de, this message translates to:
-  /// **'Nudeln, Reis & Getreide'**
-  String get depPasta;
-
-  /// No description provided for @depCanned.
-  ///
-  /// In de, this message translates to:
-  /// **'Konserven & Fertiges'**
-  String get depCanned;
-
-  /// No description provided for @depBaking.
-  ///
-  /// In de, this message translates to:
-  /// **'Backen'**
-  String get depBaking;
-
-  /// No description provided for @depSpices.
-  ///
-  /// In de, this message translates to:
-  /// **'Gewürze, Öl & Saucen'**
-  String get depSpices;
-
-  /// No description provided for @depBreakfast.
-  ///
-  /// In de, this message translates to:
-  /// **'Frühstück, Kaffee & Tee'**
-  String get depBreakfast;
-
-  /// No description provided for @depSweets.
-  ///
-  /// In de, this message translates to:
-  /// **'Süßes & Snacks'**
-  String get depSweets;
-
-  /// No description provided for @depDrinks.
-  ///
-  /// In de, this message translates to:
-  /// **'Getränke'**
-  String get depDrinks;
-
-  /// No description provided for @depDrugstore.
-  ///
-  /// In de, this message translates to:
-  /// **'Drogerie & Hygiene'**
-  String get depDrugstore;
-
-  /// No description provided for @depHousehold.
-  ///
-  /// In de, this message translates to:
-  /// **'Haushalt & Putzmittel'**
-  String get depHousehold;
-
-  /// No description provided for @depBaby.
-  ///
-  /// In de, this message translates to:
-  /// **'Baby'**
-  String get depBaby;
-
-  /// No description provided for @depPet.
-  ///
-  /// In de, this message translates to:
-  /// **'Tier'**
-  String get depPet;
-
-  /// No description provided for @depOther.
-  ///
-  /// In de, this message translates to:
-  /// **'Sonstiges'**
-  String get depOther;
+  /// **'Diese Sicherung stammt aus der Vorabversion (mit Küche und Einkauf) und lässt sich nicht mehr übernehmen.'**
+  String get backupTooOld;
 
   /// No description provided for @areaGeneral.
   ///
@@ -511,6 +409,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sonstiges'**
   String get wasteOther;
+
+  /// No description provided for @tplIroning.
+  ///
+  /// In de, this message translates to:
+  /// **'Bügeln'**
+  String get tplIroning;
+
+  /// No description provided for @tplLaundryFold.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäsche zusammenlegen'**
+  String get tplLaundryFold;
 
   /// No description provided for @choreAdd.
   ///
@@ -890,6 +800,36 @@ abstract class AppLocalizations {
   /// **'Alle künftigen Termine löschen'**
   String get wasteDeleteFuture;
 
+  /// No description provided for @fairSplit.
+  ///
+  /// In de, this message translates to:
+  /// **'Fair verteilen'**
+  String get fairSplit;
+
+  /// No description provided for @fairSplitAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit KI vorschlagen'**
+  String get fairSplitAi;
+
+  /// No description provided for @fairSplitNothing.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine wiederkehrenden Aufgaben zum Verteilen.'**
+  String get fairSplitNothing;
+
+  /// No description provided for @fairSplitApplied.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuständigkeiten übernommen'**
+  String get fairSplitApplied;
+
+  /// No description provided for @fairSplitApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get fairSplitApply;
+
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
@@ -950,23 +890,11 @@ abstract class AppLocalizations {
   /// **'Heute'**
   String get tabToday;
 
-  /// No description provided for @tabShopping.
-  ///
-  /// In de, this message translates to:
-  /// **'Einkauf'**
-  String get tabShopping;
-
   /// No description provided for @tabChores.
   ///
   /// In de, this message translates to:
   /// **'Aufgaben'**
   String get tabChores;
-
-  /// No description provided for @tabKitchen.
-  ///
-  /// In de, this message translates to:
-  /// **'Küche'**
-  String get tabKitchen;
 
   /// No description provided for @commonRetry.
   ///
@@ -1004,10 +932,22 @@ abstract class AppLocalizations {
   /// **'Deine bisherigen Daten ließen sich auf diesem Gerät nicht mehr entschlüsseln und wurden beiseitegelegt. Teilst du den Haushalt mit anderen Geräten, kommen die gemeinsamen Listen beim nächsten Abgleich zurück.'**
   String get unreadableText;
 
+  /// No description provided for @tabLaundry.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäsche'**
+  String get tabLaundry;
+
+  /// No description provided for @tabWaste.
+  ///
+  /// In de, this message translates to:
+  /// **'Müll'**
+  String get tabWaste;
+
   /// No description provided for @householdTitle.
   ///
   /// In de, this message translates to:
-  /// **'Haushalt'**
+  /// **'Familie & Einstellungen'**
   String get householdTitle;
 
   /// No description provided for @householdPeople.
@@ -1055,13 +995,13 @@ abstract class AppLocalizations {
   /// No description provided for @householdSharing.
   ///
   /// In de, this message translates to:
-  /// **'Teilen im WLAN'**
+  /// **'Ohne Server: im WLAN teilen'**
   String get householdSharing;
 
   /// No description provided for @householdSharingIntro.
   ///
   /// In de, this message translates to:
-  /// **'Ohne Konto und ohne Cloud: Geräte im selben WLAN gleichen sich direkt und verschlüsselt ab, solange die App offen ist.'**
+  /// **'Ohne Konto und ohne Server: Geräte im selben WLAN gleichen sich direkt und verschlüsselt ab, solange die App offen ist.'**
   String get householdSharingIntro;
 
   /// No description provided for @householdLeave.
@@ -1127,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdPrivacy.
   ///
   /// In de, this message translates to:
-  /// **'Alle Daten bleiben auf euren Geräten. Kein Konto, kein Server, keine Werbung. Geteilt wird nur direkt zwischen euren Geräten im selben WLAN, verschlüsselt mit einem Schlüssel aus dem QR-Code.'**
+  /// **'Alle Daten bleiben auf euren Geräten. Kein Konto nötig, keine Werbung, keine Analyse. Geteilt wird nur, wenn ihr es einschaltet: direkt im WLAN oder Ende-zu-Ende-verschlüsselt über euren eigenen Familienserver.'**
   String get householdPrivacy;
 
   /// No description provided for @shareInviteTitle.
@@ -1301,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingIntro.
   ///
   /// In de, this message translates to:
-  /// **'Einkaufsliste, Haushaltsaufgaben und euer Rezeptbuch — an einem Ort, ohne Konto, alles bleibt bei euch.'**
+  /// **'Aufgaben, Müllkalender und Wäsche — fair verteilt in der Familie, ohne Konto, alles bleibt bei euch.'**
   String get onboardingIntro;
 
   /// No description provided for @onboardingName.
@@ -1325,26 +1265,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingJoinHint.
   ///
   /// In de, this message translates to:
-  /// **'Jemand aus deinem Haushalt nutzt die App schon? Dann scanne den QR-Code von dessen Gerät.'**
+  /// **'Jemand aus deiner Familie nutzt die App schon? Dann scanne den QR-Code von dessen Gerät (Familienserver oder WLAN).'**
   String get onboardingJoinHint;
-
-  /// No description provided for @onboardingStores.
-  ///
-  /// In de, this message translates to:
-  /// **'Wo kauft ihr ein?'**
-  String get onboardingStores;
-
-  /// No description provided for @onboardingStoresHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Artikel lassen sich einem Laden zuordnen; im Laden siehst du sie in Gang-Reihenfolge.'**
-  String get onboardingStoresHint;
-
-  /// No description provided for @onboardingStoresMore.
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Läden kannst du später hinzufügen.'**
-  String get onboardingStoresMore;
 
   /// No description provided for @onboardingChores.
   ///
@@ -1364,731 +1286,641 @@ abstract class AppLocalizations {
   /// **'Los geht’s'**
   String get onboardingFinish;
 
-  /// No description provided for @kitchenRecipes.
+  /// No description provided for @onboardingPeople.
   ///
   /// In de, this message translates to:
-  /// **'Rezepte'**
-  String get kitchenRecipes;
+  /// **'Wer gehört dazu?'**
+  String get onboardingPeople;
 
-  /// No description provided for @kitchenPlan.
+  /// No description provided for @onboardingPeopleHint.
   ///
   /// In de, this message translates to:
-  /// **'Wochenplan'**
-  String get kitchenPlan;
+  /// **'Lege die Personen an, auf die ihr Aufgaben verteilt — auch Kinder ohne eigenes Handy.'**
+  String get onboardingPeopleHint;
 
-  /// No description provided for @recipeAdd.
+  /// No description provided for @onboardingPeopleMore.
   ///
   /// In de, this message translates to:
-  /// **'Rezept'**
-  String get recipeAdd;
+  /// **'Mit Familienserver kommen die Profile der anderen Mai-Apps automatisch dazu.'**
+  String get onboardingPeopleMore;
 
-  /// No description provided for @recipeEdit.
+  /// No description provided for @profileKind.
   ///
   /// In de, this message translates to:
-  /// **'Rezept bearbeiten'**
-  String get recipeEdit;
+  /// **'Art'**
+  String get profileKind;
 
-  /// No description provided for @recipeAll.
+  /// No description provided for @profileAdult.
   ///
   /// In de, this message translates to:
-  /// **'Alle'**
-  String get recipeAll;
+  /// **'Erwachsen'**
+  String get profileAdult;
 
-  /// No description provided for @recipeFavorites.
+  /// No description provided for @profileChild.
   ///
   /// In de, this message translates to:
-  /// **'Lieblinge'**
-  String get recipeFavorites;
+  /// **'Kind'**
+  String get profileChild;
 
-  /// No description provided for @recipeFavorite.
+  /// No description provided for @profilePet.
   ///
   /// In de, this message translates to:
-  /// **'Liebling'**
-  String get recipeFavorite;
+  /// **'Haustier'**
+  String get profilePet;
 
-  /// No description provided for @recipeNewCollection.
+  /// No description provided for @hubTitle.
   ///
   /// In de, this message translates to:
-  /// **'Sammlung'**
-  String get recipeNewCollection;
+  /// **'Familienserver'**
+  String get hubTitle;
 
-  /// No description provided for @recipeSearch.
+  /// No description provided for @hubConnect.
   ///
   /// In de, this message translates to:
-  /// **'Rezept oder Zutat suchen'**
-  String get recipeSearch;
+  /// **'Mit Familienserver verbinden'**
+  String get hubConnect;
 
-  /// No description provided for @recipeEmptyTitle.
+  /// No description provided for @hubConnectedTo.
   ///
   /// In de, this message translates to:
-  /// **'Euer Rezeptbuch'**
-  String get recipeEmptyTitle;
+  /// **'Verbunden mit {server}'**
+  String hubConnectedTo(String server);
 
-  /// No description provided for @recipeEmptyMessage.
+  /// No description provided for @hubIntroShort.
   ///
   /// In de, this message translates to:
-  /// **'Schreib eure Lieblingsrezepte auf — oder füge ein ganzes Rezept als Text ein. Familiengeschichten passen auch dazu.'**
-  String get recipeEmptyMessage;
+  /// **'Optional: über euren eigenen Server mit der ganzen Familie teilen'**
+  String get hubIntroShort;
 
-  /// No description provided for @recipeNoMatch.
+  /// No description provided for @hubIntro.
   ///
   /// In de, this message translates to:
-  /// **'Nichts gefunden'**
-  String get recipeNoMatch;
+  /// **'Mit einem eigenen Familienserver (Mai Hub) teilt ihr Aufgaben, Müllkalender und Wäsche mit allen Familienmitgliedern — auch unterwegs. Alles wird auf dem Gerät verschlüsselt; der Server sieht nur unlesbare Daten. Ohne Server funktioniert die App genauso, nur eben auf diesem Gerät bzw. im WLAN.'**
+  String get hubIntro;
 
-  /// No description provided for @recipeServings.
+  /// No description provided for @hubStatusError.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Portion} other{{count} Portionen}}'**
-  String recipeServings(int count);
+  /// **'Familienserver nicht erreichbar'**
+  String get hubStatusError;
 
-  /// No description provided for @recipeServingsLabel.
+  /// No description provided for @hubStatusConnected.
   ///
   /// In de, this message translates to:
-  /// **'Portionen'**
-  String get recipeServingsLabel;
+  /// **'Mit dem Familienserver abgeglichen'**
+  String get hubStatusConnected;
 
-  /// No description provided for @recipeMinutes.
+  /// No description provided for @hubSyncing.
   ///
   /// In de, this message translates to:
-  /// **'{count} min'**
-  String recipeMinutes(int count);
+  /// **'Gleicht ab …'**
+  String get hubSyncing;
 
-  /// No description provided for @recipeTitle.
+  /// No description provided for @hubWaiting.
   ///
   /// In de, this message translates to:
-  /// **'Name des Gerichts'**
-  String get recipeTitle;
+  /// **'Warte auf Freigabe durch ein Familienmitglied'**
+  String get hubWaiting;
 
-  /// No description provided for @recipeNeedsTitle.
+  /// No description provided for @hubWaitingHint.
   ///
   /// In de, this message translates to:
-  /// **'Bitte gib dem Rezept einen Namen.'**
-  String get recipeNeedsTitle;
+  /// **'Sobald jemand aus der Familie die App öffnet, werden die Schlüssel für dich freigegeben. Bis dahin bleiben deine Daten auf diesem Gerät.'**
+  String get hubWaitingHint;
 
-  /// No description provided for @recipeIngredients.
+  /// No description provided for @hubErrorUnreachable.
   ///
   /// In de, this message translates to:
-  /// **'Zutaten'**
-  String get recipeIngredients;
+  /// **'Server nicht erreichbar. Adresse und Internetverbindung prüfen.'**
+  String get hubErrorUnreachable;
 
-  /// No description provided for @recipeIngredientsHint.
+  /// No description provided for @hubErrorIncompatible.
   ///
   /// In de, this message translates to:
-  /// **'Eine pro Zeile, in der Reihenfolge der Verwendung:\n200 g Mehl\n2 Eier\nFür die Soße:'**
-  String get recipeIngredientsHint;
+  /// **'Unter dieser Adresse läuft kein passender Mai Hub.'**
+  String get hubErrorIncompatible;
 
-  /// No description provided for @recipeSteps.
+  /// No description provided for @hubErrorHandle.
   ///
   /// In de, this message translates to:
-  /// **'Zubereitung'**
-  String get recipeSteps;
+  /// **'Dieser Kontoname ist ungültig oder schon vergeben.'**
+  String get hubErrorHandle;
 
-  /// No description provided for @recipeStepsHint.
+  /// No description provided for @hubErrorCode.
   ///
   /// In de, this message translates to:
-  /// **'Schritte durch eine Leerzeile trennen. Zeiten wie „20 Minuten“ werden im Kochmodus zum Timer.'**
-  String get recipeStepsHint;
+  /// **'Der Code stimmt nicht oder ist abgelaufen.'**
+  String get hubErrorCode;
 
-  /// No description provided for @recipeMoreDetails.
+  /// No description provided for @hubErrorFingerprint.
   ///
   /// In de, this message translates to:
-  /// **'Mehr Details (Zeiten, Tipps, Geschichte …)'**
-  String get recipeMoreDetails;
+  /// **'Beigetreten, aber der Sicherheitscode passte nicht. Vergleicht ihn bitte persönlich.'**
+  String get hubErrorFingerprint;
 
-  /// No description provided for @recipePrep.
+  /// No description provided for @hubErrorIdentity.
   ///
   /// In de, this message translates to:
-  /// **'Vorbereiten'**
-  String get recipePrep;
+  /// **'Der Schlüssel eines Familienmitglieds hat sich geändert. Bitte den Sicherheitscode vergleichen, bevor ihr weiter teilt.'**
+  String get hubErrorIdentity;
 
-  /// No description provided for @recipeCook.
+  /// No description provided for @hubErrorRecovery.
   ///
   /// In de, this message translates to:
-  /// **'Kochen'**
-  String get recipeCook;
+  /// **'Wiederherstellung fehlgeschlagen. Kontoname und Schlüssel prüfen.'**
+  String get hubErrorRecovery;
 
-  /// No description provided for @recipeRest.
+  /// No description provided for @hubErrorLink.
   ///
   /// In de, this message translates to:
-  /// **'Ruhen'**
-  String get recipeRest;
+  /// **'Der Kopplungs-Code ist abgelaufen oder wurde schon benutzt.'**
+  String get hubErrorLink;
 
-  /// No description provided for @recipeEasy.
+  /// No description provided for @hubErrorServer.
   ///
   /// In de, this message translates to:
-  /// **'Leicht'**
-  String get recipeEasy;
+  /// **'Der Familienserver hat einen Fehler gemeldet.'**
+  String get hubErrorServer;
 
-  /// No description provided for @recipeMedium.
+  /// No description provided for @hubScanInvite.
   ///
   /// In de, this message translates to:
-  /// **'Mittel'**
-  String get recipeMedium;
+  /// **'Einladung scannen'**
+  String get hubScanInvite;
 
-  /// No description provided for @recipeHard.
+  /// No description provided for @hubScanInviteHint.
   ///
   /// In de, this message translates to:
-  /// **'Anspruchsvoll'**
-  String get recipeHard;
+  /// **'QR-Code eines Familienmitglieds oder eines eigenen Geräts'**
+  String get hubScanInviteHint;
 
-  /// No description provided for @recipeTags.
+  /// No description provided for @hubScanJoinHint.
   ///
   /// In de, this message translates to:
-  /// **'Schlagworte'**
-  String get recipeTags;
+  /// **'Einer weiteren Familie beitreten oder Gerät koppeln'**
+  String get hubScanJoinHint;
 
-  /// No description provided for @recipeTagsHint.
+  /// No description provided for @hubSetupNew.
   ///
   /// In de, this message translates to:
-  /// **'z. B. vegetarisch, Sommer, italienisch'**
-  String get recipeTagsHint;
+  /// **'Neuen Server einrichten'**
+  String get hubSetupNew;
 
-  /// No description provided for @recipeTips.
+  /// No description provided for @hubSetupNewHint.
   ///
   /// In de, this message translates to:
-  /// **'Tipps & Tricks'**
-  String get recipeTips;
+  /// **'Du bist die erste Person auf eurem Server (Code aus dem Server-Log)'**
+  String get hubSetupNewHint;
 
-  /// No description provided for @recipeStory.
+  /// No description provided for @hubEnterCode.
   ///
   /// In de, this message translates to:
-  /// **'Geschichte zum Rezept'**
-  String get recipeStory;
+  /// **'Einladungscode eingeben'**
+  String get hubEnterCode;
 
-  /// No description provided for @recipeStoryHint.
+  /// No description provided for @hubEnterCodeHint.
   ///
   /// In de, this message translates to:
-  /// **'Woran erinnert euch das Gericht? Von wem stammt es?'**
-  String get recipeStoryHint;
+  /// **'Statt QR-Code: Adresse und Code von Hand'**
+  String get hubEnterCodeHint;
 
-  /// No description provided for @recipeSource.
+  /// No description provided for @hubRecover.
   ///
   /// In de, this message translates to:
-  /// **'Quelle'**
-  String get recipeSource;
+  /// **'Konto wiederherstellen'**
+  String get hubRecover;
 
-  /// No description provided for @recipeSourceLabel.
+  /// No description provided for @hubRecoverHint.
   ///
   /// In de, this message translates to:
-  /// **'Quelle: {name}'**
-  String recipeSourceLabel(String name);
+  /// **'Alle Geräte verloren? Mit dem Wiederherstellungsschlüssel'**
+  String get hubRecoverHint;
 
-  /// No description provided for @recipePasteTitle.
+  /// No description provided for @hubFamily.
   ///
   /// In de, this message translates to:
-  /// **'Ganzes Rezept einfügen'**
-  String get recipePasteTitle;
+  /// **'Familie'**
+  String get hubFamily;
 
-  /// No description provided for @recipePasteHint.
+  /// No description provided for @hubInvite.
   ///
   /// In de, this message translates to:
-  /// **'Text einfügen — Zutaten und Zubereitung werden automatisch erkannt.'**
-  String get recipePasteHint;
+  /// **'Familienmitglied einladen'**
+  String get hubInvite;
 
-  /// No description provided for @recipePasteApply.
+  /// No description provided for @hubInviteHint.
   ///
   /// In de, this message translates to:
-  /// **'Übernehmen'**
-  String get recipePasteApply;
+  /// **'QR-Code zum Scannen auf dem anderen Handy'**
+  String get hubInviteHint;
 
-  /// No description provided for @recipeGone.
+  /// No description provided for @hubLinkDevice.
   ///
   /// In de, this message translates to:
-  /// **'Dieses Rezept gibt es nicht mehr.'**
-  String get recipeGone;
+  /// **'Weiteres Gerät koppeln'**
+  String get hubLinkDevice;
 
-  /// No description provided for @recipeDeleted.
+  /// No description provided for @hubLinkDeviceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Tablet oder eine andere Mai-App mit deinem Konto verbinden'**
+  String get hubLinkDeviceHint;
+
+  /// No description provided for @hubSafety.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherheit'**
+  String get hubSafety;
+
+  /// No description provided for @hubFingerprint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Sicherheitscode'**
+  String get hubFingerprint;
+
+  /// No description provided for @hubRecoveryCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellungsschlüssel erstellen'**
+  String get hubRecoveryCreate;
+
+  /// No description provided for @hubRecoveryCreateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne ihn sind bei Verlust aller Geräte die geteilten Daten weg'**
+  String get hubRecoveryCreateHint;
+
+  /// No description provided for @hubDisconnect.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung trennen'**
+  String get hubDisconnect;
+
+  /// No description provided for @hubDisconnectHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten bleiben auf diesem Gerät'**
+  String get hubDisconnectHint;
+
+  /// No description provided for @hubDisconnectConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät gleicht danach nicht mehr mit dem Familienserver ab. Deine Daten bleiben hier; die der anderen auch bei ihnen.'**
+  String get hubDisconnectConfirm;
+
+  /// No description provided for @hubFamilyName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Familie'**
+  String get hubFamilyName;
+
+  /// No description provided for @hubFamilyNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Familie Beispiel'**
+  String get hubFamilyNameHint;
+
+  /// No description provided for @hubInviteShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Lass das neue Familienmitglied diesen Code in der Haushalt-App scannen (Familie & Einstellungen → Familienserver → Einladung scannen). Gültig 3 Tage, einmal verwendbar.'**
+  String get hubInviteShow;
+
+  /// No description provided for @hubInviteFingerprint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherheitscode zum Vergleichen: {code}'**
+  String hubInviteFingerprint(String code);
+
+  /// No description provided for @hubLinkShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Scanne diesen Code auf dem anderen Gerät oder in der anderen Mai-App. Gültig 10 Minuten.'**
+  String get hubLinkShow;
+
+  /// No description provided for @hubLinkWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer diesen Code scannt, bekommt Zugriff auf dein Konto. Nur auf eigenen Geräten verwenden.'**
+  String get hubLinkWarning;
+
+  /// No description provided for @hubRecoveryTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellungsschlüssel'**
+  String get hubRecoveryTitle;
+
+  /// No description provided for @hubRecoveryText.
+  ///
+  /// In de, this message translates to:
+  /// **'Schreib diesen Schlüssel auf oder drucke ihn aus und bewahre ihn sicher auf. Er wird nur jetzt angezeigt.'**
+  String get hubRecoveryText;
+
+  /// No description provided for @hubCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get hubCopy;
+
+  /// No description provided for @hubRecoveryDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiert'**
+  String get hubRecoveryDone;
+
+  /// No description provided for @hubSetupCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Einrichtungscode'**
+  String get hubSetupCode;
+
+  /// No description provided for @hubInviteCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladungscode'**
+  String get hubInviteCode;
+
+  /// No description provided for @hubRecoveryKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellungsschlüssel'**
+  String get hubRecoveryKey;
+
+  /// No description provided for @hubServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse des Servers'**
+  String get hubServer;
+
+  /// No description provided for @hubHandle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontoname'**
+  String get hubHandle;
+
+  /// No description provided for @hubHandleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleinbuchstaben, Ziffern, Punkt oder Bindestrich'**
+  String get hubHandleHint;
+
+  /// No description provided for @hubPrivacyNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App verbindet sich nur mit dieser Adresse. Inhalte werden auf dem Gerät verschlüsselt; der Server kann sie nicht lesen.'**
+  String get hubPrivacyNote;
+
+  /// No description provided for @hubJoinTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Familie beitreten'**
+  String get hubJoinTitle;
+
+  /// No description provided for @hubJoinFamily.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} beitreten'**
+  String hubJoinFamily(String name);
+
+  /// No description provided for @hubJoin.
+  ///
+  /// In de, this message translates to:
+  /// **'Beitreten'**
+  String get hubJoin;
+
+  /// No description provided for @hubJoined.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit dem Familienserver verbunden'**
+  String get hubJoined;
+
+  /// No description provided for @aiTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI (optional)'**
+  String get aiTitle;
+
+  /// No description provided for @aiEnable.
+  ///
+  /// In de, this message translates to:
+  /// **'KI über den Familienserver'**
+  String get aiEnable;
+
+  /// No description provided for @aiEnableHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Z. B. Aufgaben fair verteilen. Standard: aus'**
+  String get aiEnableHint;
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI einschalten?'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentText.
+  ///
+  /// In de, this message translates to:
+  /// **'Für KI-Vorschläge geht die Anfrage (Aufgaben, Aufwand, Personen nur als Kürzel) im Klartext an euren Familienserver und wird dort nicht gespeichert. Du entscheidest jedes Mal, ob du einen Vorschlag übernimmst.'**
+  String get aiConsentText;
+
+  /// No description provided for @aiConsentAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Einschalten'**
+  String get aiConsentAccept;
+
+  /// No description provided for @aiError.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI hat gerade keinen brauchbaren Vorschlag geliefert.'**
+  String get aiError;
+
+  /// No description provided for @aiSuggestionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschlag der KI — erst nach „Übernehmen“ ändert sich etwas.'**
+  String get aiSuggestionHint;
+
+  /// No description provided for @hubErrorInsecure.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Familienserver muss über HTTPS erreichbar sein.'**
+  String get hubErrorInsecure;
+
+  /// No description provided for @laundryWashing.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäscht noch {minutes} min'**
+  String laundryWashing(int minutes);
+
+  /// No description provided for @laundryReadyToHang.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig – aufhängen'**
+  String get laundryReadyToHang;
+
+  /// No description provided for @laundryDrying.
+  ///
+  /// In de, this message translates to:
+  /// **'Trocknet'**
+  String get laundryDrying;
+
+  /// No description provided for @laundryReadyToPutAway.
+  ///
+  /// In de, this message translates to:
+  /// **'Trocken – wegräumen'**
+  String get laundryReadyToPutAway;
+
+  /// No description provided for @laundryDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Weggeräumt'**
+  String get laundryDone;
+
+  /// No description provided for @laundryEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wäsche unterwegs'**
+  String get laundryEmpty;
+
+  /// No description provided for @laundryEmptyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Starte einen Waschgang — die App erinnert, wenn er fertig ist, und zeigt, wer aufhängt.'**
+  String get laundryEmptyHint;
+
+  /// No description provided for @laundryPrograms.
+  ///
+  /// In de, this message translates to:
+  /// **'Waschprogramme'**
+  String get laundryPrograms;
+
+  /// No description provided for @laundryStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Waschgang starten'**
+  String get laundryStart;
+
+  /// No description provided for @laundryStartTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Welches Programm?'**
+  String get laundryStartTitle;
+
+  /// No description provided for @laundryDoneToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute weggeräumt'**
+  String get laundryDoneToday;
+
+  /// No description provided for @laundryHang.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufhängen'**
+  String get laundryHang;
+
+  /// No description provided for @laundryPutAway.
+  ///
+  /// In de, this message translates to:
+  /// **'Wegräumen'**
+  String get laundryPutAway;
+
+  /// No description provided for @laundryWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer kümmert sich?'**
+  String get laundryWho;
+
+  /// No description provided for @laundryDeleted.
   ///
   /// In de, this message translates to:
   /// **'„{name}“ gelöscht'**
-  String recipeDeleted(String name);
+  String laundryDeleted(String name);
 
-  /// No description provided for @recipePlan.
+  /// No description provided for @laundryHangLine.
   ///
   /// In de, this message translates to:
-  /// **'Im Wochenplan einplanen'**
-  String get recipePlan;
+  /// **'Aufgehängt (Wäscheständer)'**
+  String get laundryHangLine;
 
-  /// No description provided for @recipeToList.
+  /// No description provided for @laundryDryer.
   ///
   /// In de, this message translates to:
-  /// **'Einkaufen'**
-  String get recipeToList;
+  /// **'In den Trockner'**
+  String get laundryDryer;
 
-  /// No description provided for @recipeCookNow.
+  /// No description provided for @laundryMinutes.
   ///
   /// In de, this message translates to:
-  /// **'Kochen'**
-  String get recipeCookNow;
+  /// **'{minutes} min'**
+  String laundryMinutes(int minutes);
 
-  /// No description provided for @recipeToListTitle.
+  /// No description provided for @laundryUpdated.
   ///
   /// In de, this message translates to:
-  /// **'Was fehlt euch?'**
-  String get recipeToListTitle;
+  /// **'„{name}“ weiter'**
+  String laundryUpdated(String name);
 
-  /// No description provided for @recipeToListHint.
+  /// No description provided for @laundryStarted.
   ///
   /// In de, this message translates to:
-  /// **'Abhaken, was ihr schon da habt. Gleiche Artikel auf der Liste werden zusammengeführt.'**
-  String get recipeToListHint;
+  /// **'Gestartet — fertig gegen {time}'**
+  String laundryStarted(String time);
 
-  /// No description provided for @recipeToListConfirm.
+  /// No description provided for @laundryProgramAdd.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Zutat auf die Liste} other{{count} Zutaten auf die Liste}}'**
-  String recipeToListConfirm(int count);
+  /// **'Programm hinzufügen'**
+  String get laundryProgramAdd;
 
-  /// No description provided for @cookStep.
+  /// No description provided for @laundryProgramMinutes.
   ///
   /// In de, this message translates to:
-  /// **'Schritt'**
-  String get cookStep;
+  /// **'Dauer in Minuten'**
+  String get laundryProgramMinutes;
 
-  /// No description provided for @cookStepOf.
+  /// No description provided for @progQuick.
   ///
   /// In de, this message translates to:
-  /// **'{a} / {b}'**
-  String cookStepOf(int a, int b);
+  /// **'Kurzprogramm'**
+  String get progQuick;
 
-  /// No description provided for @cookBack.
+  /// No description provided for @progColors.
   ///
   /// In de, this message translates to:
-  /// **'Zurück'**
-  String get cookBack;
+  /// **'Buntwäsche 40°'**
+  String get progColors;
 
-  /// No description provided for @cookNext.
+  /// No description provided for @progWhites.
   ///
   /// In de, this message translates to:
-  /// **'Weiter'**
-  String get cookNext;
+  /// **'Weißwäsche 60°'**
+  String get progWhites;
 
-  /// No description provided for @cookFinish.
+  /// No description provided for @progDelicate.
   ///
   /// In de, this message translates to:
-  /// **'Guten Appetit!'**
-  String get cookFinish;
+  /// **'Feinwäsche'**
+  String get progDelicate;
 
-  /// No description provided for @planAdd.
+  /// No description provided for @progTowels.
   ///
   /// In de, this message translates to:
-  /// **'Gericht einplanen'**
-  String get planAdd;
+  /// **'Handtücher & Bettwäsche'**
+  String get progTowels;
 
-  /// No description provided for @planAdded.
+  /// No description provided for @progDryer.
   ///
   /// In de, this message translates to:
-  /// **'„{name}“ eingeplant'**
-  String planAdded(String name);
+  /// **'Trockner'**
+  String get progDryer;
 
-  /// No description provided for @planFreeText.
+  /// No description provided for @progCustom.
   ///
   /// In de, this message translates to:
-  /// **'„{name}“ eintragen'**
-  String planFreeText(String name);
-
-  /// No description provided for @planPickHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Rezept suchen oder z. B. „Pizza bestellen“'**
-  String get planPickHint;
-
-  /// No description provided for @planToday.
-  ///
-  /// In de, this message translates to:
-  /// **'Heute'**
-  String get planToday;
-
-  /// No description provided for @planWeekToList.
-  ///
-  /// In de, this message translates to:
-  /// **'Zutaten der Woche einkaufen'**
-  String get planWeekToList;
-
-  /// No description provided for @planWeekSource.
-  ///
-  /// In de, this message translates to:
-  /// **'Wochenplan'**
-  String get planWeekSource;
-
-  /// No description provided for @planNothingToBuy.
-  ///
-  /// In de, this message translates to:
-  /// **'In dieser Woche sind keine Rezepte eingeplant.'**
-  String get planNothingToBuy;
-
-  /// No description provided for @shopAddHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Was fehlt? z. B. „2 l Milch, Eier“'**
-  String get shopAddHint;
-
-  /// No description provided for @shopVoiceTooltip.
-  ///
-  /// In de, this message translates to:
-  /// **'Per Sprache hinzufügen'**
-  String get shopVoiceTooltip;
-
-  /// No description provided for @shopAdded.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =0{Nichts hinzugefügt} =1{1 Artikel auf der Liste} other{{count} Artikel auf der Liste}}'**
-  String shopAdded(int count);
-
-  /// No description provided for @shopAddedNames.
-  ///
-  /// In de, this message translates to:
-  /// **'Auf der Liste: {name}'**
-  String shopAddedNames(String name);
-
-  /// No description provided for @shopAllStores.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle'**
-  String get shopAllStores;
-
-  /// No description provided for @shopAmount.
-  ///
-  /// In de, this message translates to:
-  /// **'Menge'**
-  String get shopAmount;
-
-  /// No description provided for @shopUnit.
-  ///
-  /// In de, this message translates to:
-  /// **'Einheit'**
-  String get shopUnit;
-
-  /// No description provided for @shopNote.
-  ///
-  /// In de, this message translates to:
-  /// **'Notiz'**
-  String get shopNote;
-
-  /// No description provided for @shopItemName.
-  ///
-  /// In de, this message translates to:
-  /// **'Artikel'**
-  String get shopItemName;
-
-  /// No description provided for @shopAnyStore.
-  ///
-  /// In de, this message translates to:
-  /// **'Egal wo'**
-  String get shopAnyStore;
-
-  /// No description provided for @shopWhere.
-  ///
-  /// In de, this message translates to:
-  /// **'Wo kaufen?'**
-  String get shopWhere;
-
-  /// No description provided for @shopUsuallyAt.
-  ///
-  /// In de, this message translates to:
-  /// **'Meist bei {name} gekauft'**
-  String shopUsuallyAt(String name);
-
-  /// No description provided for @shopDepartment.
-  ///
-  /// In de, this message translates to:
-  /// **'Abteilung'**
-  String get shopDepartment;
-
-  /// No description provided for @shopDepartmentHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Wird für diesen Artikel gemerkt — auch auf den anderen Geräten.'**
-  String get shopDepartmentHint;
-
-  /// No description provided for @shopStaple.
-  ///
-  /// In de, this message translates to:
-  /// **'Immer da haben'**
-  String get shopStaple;
-
-  /// No description provided for @shopStapleHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Erscheint als Vorschlag, wenn es länger nicht gekauft wurde.'**
-  String get shopStapleHint;
-
-  /// No description provided for @shopDeleted.
-  ///
-  /// In de, this message translates to:
-  /// **'„{name}“ gelöscht'**
-  String shopDeleted(String name);
-
-  /// No description provided for @shopFor.
-  ///
-  /// In de, this message translates to:
-  /// **'für {name}'**
-  String shopFor(String name);
-
-  /// No description provided for @shopManageStores.
-  ///
-  /// In de, this message translates to:
-  /// **'Läden & Gänge'**
-  String get shopManageStores;
-
-  /// No description provided for @shopClearDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigte entfernen'**
-  String get shopClearDone;
-
-  /// No description provided for @shopCleared.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =0{Nichts zu entfernen} =1{1 erledigter Artikel entfernt} other{{count} erledigte Artikel entfernt}}'**
-  String shopCleared(int count);
-
-  /// No description provided for @shopGoShopping.
-  ///
-  /// In de, this message translates to:
-  /// **'Einkaufen'**
-  String get shopGoShopping;
-
-  /// No description provided for @shopGoShoppingAt.
-  ///
-  /// In de, this message translates to:
-  /// **'Einkaufen bei {name}'**
-  String shopGoShoppingAt(String name);
-
-  /// No description provided for @shopWhichStore.
-  ///
-  /// In de, this message translates to:
-  /// **'Wo kaufst du ein?'**
-  String get shopWhichStore;
-
-  /// No description provided for @shopEmptyTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Alles da!'**
-  String get shopEmptyTitle;
-
-  /// No description provided for @shopEmptyMessage.
-  ///
-  /// In de, this message translates to:
-  /// **'Tippe oben, was fehlt — oder sag es einfach: „Milch, Eier und Spülmittel bei Rewe“.'**
-  String get shopEmptyMessage;
-
-  /// No description provided for @shopVoiceButton.
-  ///
-  /// In de, this message translates to:
-  /// **'Sprechen'**
-  String get shopVoiceButton;
-
-  /// No description provided for @shopVoiceTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Was fehlt?'**
-  String get shopVoiceTitle;
-
-  /// No description provided for @shopVoiceHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Zum Beispiel: „Zwei Liter Milch, Eier und Spülmittel bei Rewe“'**
-  String get shopVoiceHint;
-
-  /// No description provided for @shopOtherHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Tippe auf ⋯ und wähle eine Abteilung — die App merkt es sich.'**
-  String get shopOtherHint;
-
-  /// No description provided for @shopDoneSection.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigt ({count})'**
-  String shopDoneSection(int count);
-
-  /// No description provided for @shopRestock.
-  ///
-  /// In de, this message translates to:
-  /// **'Bald wieder nötig:'**
-  String get shopRestock;
-
-  /// No description provided for @shopNotFoundAt.
-  ///
-  /// In de, this message translates to:
-  /// **'Gab’s nicht bei {name}'**
-  String shopNotFoundAt(String name);
-
-  /// No description provided for @shopLastStore.
-  ///
-  /// In de, this message translates to:
-  /// **'letztem Laden'**
-  String get shopLastStore;
-
-  /// No description provided for @storeModeTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Bei {name}'**
-  String storeModeTitle(String name);
-
-  /// No description provided for @storeModeDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Fertig'**
-  String get storeModeDone;
-
-  /// No description provided for @storeModeAllDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Alles im Wagen!'**
-  String get storeModeAllDone;
-
-  /// No description provided for @storeModeNotFound.
-  ///
-  /// In de, this message translates to:
-  /// **'Gab’s nicht'**
-  String get storeModeNotFound;
-
-  /// No description provided for @storeModeCart.
-  ///
-  /// In de, this message translates to:
-  /// **'Im Wagen ({count})'**
-  String storeModeCart(int count);
-
-  /// No description provided for @storeModeLeft.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Artikel ist noch offen.} other{{count} Artikel sind noch offen.}}'**
-  String storeModeLeft(int count);
-
-  /// No description provided for @storeModeMoveTo.
-  ///
-  /// In de, this message translates to:
-  /// **'Für {name} vormerken'**
-  String storeModeMoveTo(String name);
-
-  /// No description provided for @storeModeKeep.
-  ///
-  /// In de, this message translates to:
-  /// **'Auf der Liste lassen'**
-  String get storeModeKeep;
-
-  /// No description provided for @storesAdd.
-  ///
-  /// In de, this message translates to:
-  /// **'Laden hinzufügen'**
-  String get storesAdd;
-
-  /// No description provided for @storesAddHint.
-  ///
-  /// In de, this message translates to:
-  /// **'z. B. Lidl, Edeka, dm, Wochenmarkt'**
-  String get storesAddHint;
-
-  /// No description provided for @storesIntro.
-  ///
-  /// In de, this message translates to:
-  /// **'Halte gedrückt und ziehe, um die Reihenfolge zu ändern. Tippe auf einen Laden für Name, Farbe und Gänge.'**
-  String get storesIntro;
-
-  /// No description provided for @storesOpen.
-  ///
-  /// In de, this message translates to:
-  /// **'{count} offen'**
-  String storesOpen(int count);
-
-  /// No description provided for @storesDeleted.
-  ///
-  /// In de, this message translates to:
-  /// **'{name} gelöscht'**
-  String storesDeleted(String name);
-
-  /// No description provided for @storesAisles.
-  ///
-  /// In de, this message translates to:
-  /// **'Gang-Reihenfolge'**
-  String get storesAisles;
-
-  /// No description provided for @storesAislesHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Lernt beim Einkaufen von selbst mit. Hier kannst du sie auch selbst ziehen.'**
-  String get storesAislesHint;
-
-  /// No description provided for @storesAislesOf.
-  ///
-  /// In de, this message translates to:
-  /// **'Gänge bei {name}'**
-  String storesAislesOf(String name);
-
-  /// No description provided for @storesDepartments.
-  ///
-  /// In de, this message translates to:
-  /// **'Abteilungen'**
-  String get storesDepartments;
-
-  /// No description provided for @storesDepartmentsHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Reihenfolge der Ansicht „Alle“. Eigene Abteilungen mit +.'**
-  String get storesDepartmentsHint;
-
-  /// No description provided for @storesAddDepartment.
-  ///
-  /// In de, this message translates to:
-  /// **'Abteilung hinzufügen'**
-  String get storesAddDepartment;
-
-  /// No description provided for @voiceListening.
-  ///
-  /// In de, this message translates to:
-  /// **'Ich höre zu …'**
-  String get voiceListening;
-
-  /// No description provided for @voiceStarting.
-  ///
-  /// In de, this message translates to:
-  /// **'Einen Moment …'**
-  String get voiceStarting;
-
-  /// No description provided for @voiceUnavailable.
-  ///
-  /// In de, this message translates to:
-  /// **'Spracherkennung ist auf diesem Gerät nicht verfügbar. Tippe es einfach:'**
-  String get voiceUnavailable;
-
-  /// No description provided for @voiceError.
-  ///
-  /// In de, this message translates to:
-  /// **'Das hat nicht geklappt. Nochmal versuchen oder tippen:'**
-  String get voiceError;
-
-  /// No description provided for @voiceTypeInstead.
-  ///
-  /// In de, this message translates to:
-  /// **'Milch, Eier, Brot …'**
-  String get voiceTypeInstead;
-
-  /// No description provided for @voiceRetry.
-  ///
-  /// In de, this message translates to:
-  /// **'Nochmal'**
-  String get voiceRetry;
-
-  /// No description provided for @voiceDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Fertig'**
-  String get voiceDone;
-
-  /// No description provided for @voiceNothing.
-  ///
-  /// In de, this message translates to:
-  /// **'Ich habe keinen Artikel verstanden.'**
-  String get voiceNothing;
-
-  /// No description provided for @voiceNothingHeard.
-  ///
-  /// In de, this message translates to:
-  /// **'Nichts gehört. Tippe aufs Mikrofon und sprich.'**
-  String get voiceNothingHeard;
+  /// **'Eigenes Programm'**
+  String get progCustom;
 
   /// No description provided for @todayMorning.
   ///
@@ -2108,12 +1940,6 @@ abstract class AppLocalizations {
   /// **'Guten Abend, {name}'**
   String todayEvening(String name);
 
-  /// No description provided for @todayMeal.
-  ///
-  /// In de, this message translates to:
-  /// **'Heute gibt’s'**
-  String get todayMeal;
-
   /// No description provided for @todayChores.
   ///
   /// In de, this message translates to:
@@ -2131,18 +1957,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nichts Dringendes — genießt den Tag.'**
   String get todayNothingDue;
-
-  /// No description provided for @todayShoppingEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Einkaufsliste ist leer'**
-  String get todayShoppingEmpty;
-
-  /// No description provided for @todayShoppingOpen.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Artikel auf der Liste} other{{count} Artikel auf der Liste}}'**
-  String todayShoppingOpen(int count);
 
   /// No description provided for @reminderChannel.
   ///
@@ -2162,29 +1976,41 @@ abstract class AppLocalizations {
   /// **'Morgen ist Abholung'**
   String get reminderWasteTitle;
 
+  /// No description provided for @reminderLaundryWashed.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäsche ist fertig – aufhängen'**
+  String get reminderLaundryWashed;
+
+  /// No description provided for @reminderLaundryDry.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäsche ist trocken – wegräumen'**
+  String get reminderLaundryDry;
+
   /// No description provided for @widgetOverdue.
   ///
   /// In de, this message translates to:
   /// **'überfällig'**
   String get widgetOverdue;
 
-  /// No description provided for @widgetMealsTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Essensplan'**
-  String get widgetMealsTitle;
-
-  /// No description provided for @widgetMealsEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch nichts geplant'**
-  String get widgetMealsEmpty;
-
   /// No description provided for @widgetTomorrow.
   ///
   /// In de, this message translates to:
   /// **'Morgen'**
   String get widgetTomorrow;
+
+  /// No description provided for @widgetLaundryWashingUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Wäscht bis %s'**
+  String get widgetLaundryWashingUntil;
+
+  /// No description provided for @widgetLaundryDryingUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Trocknet bis %s'**
+  String get widgetLaundryDryingUntil;
 }
 
 class _AppLocalizationsDelegate

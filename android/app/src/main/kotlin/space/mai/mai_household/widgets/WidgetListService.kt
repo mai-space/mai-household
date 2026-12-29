@@ -13,7 +13,7 @@ class WidgetListService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
         val kind = WidgetKind.entries.firstOrNull {
             it.name == intent.getStringExtra(HouseholdWidgets.EXTRA_KIND)
-        } ?: WidgetKind.SHOPPING
+        } ?: WidgetKind.CHORES
         return Factory(applicationContext, kind, intent.getBooleanExtra(HouseholdWidgets.EXTRA_WIDE, false))
     }
 

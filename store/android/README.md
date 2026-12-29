@@ -13,9 +13,14 @@ Haupt-Store-Eintrag). Deutsch ist die Standardsprache, Englisch eine
 | Feature-Grafik | `feature_graphic_de.png`, `feature_graphic_en.png` (1024 × 500) | — |
 | Smartphone-Screenshots | `screenshots/de/*.png`, `screenshots/en/*.png` (1080 × 1920, 8 Stück) | 2–8 |
 
-Die Screenshots in der Reihenfolge der Dateinamen hochladen
-(01 Heute · 02 Einkauf · 03 Ladenmodus · 04 Aufgaben · 05 Müllkalender ·
-06 Rezept · 07 Wochenplan · 08 Haushalt & Teilen).
+> **Vor dem nächsten Release erneuern:** Screenshots und Feature-Grafiken
+> zeigen noch den Stand vor der Neuausrichtung (mit Einkauf und Küche, die
+> jetzt in *Meal Prep* stecken). Das Werkzeug `tool/store_screenshots` wurde
+> dabei entfernt und muss für die neuen Bildschirme (Heute · Aufgaben ·
+> Wäsche · Müll · Fair verteilen · Familie & Familienserver) neu geschrieben
+> werden; die alte Fassung liegt in der Git-Historie (Commit `5574dbf`).
+
+Die Screenshots in der Reihenfolge der Dateinamen hochladen.
 
 Weitere Angaben:
 
@@ -35,7 +40,7 @@ Weitere Angaben:
   Screenshots per Chromium gerendert. Das Icon hat eckige Ecken mit Rand —
   Google Play rundet es selbst ab.
 
-Neu erzeugen (aus dem Repo-Wurzelordner):
+Neu erzeugen (aus dem Repo-Wurzelordner, sobald das Werkzeug wieder da ist):
 
 ```bash
 flutter test tool/store_screenshots/store_screenshots_test.dart

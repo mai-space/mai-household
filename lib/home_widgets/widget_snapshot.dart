@@ -3,9 +3,10 @@ import 'package:intl/intl.dart';
 
 import '../data/data_context.dart';
 import '../data/repositories/chore_repository.dart';
-import '../domain/shopping/store_order.dart';
+import '../data/repositories/household_repository.dart';
+import '../data/repositories/laundry_repository.dart';
+import '../domain/laundry/laundry.dart';
 import '../domain/waste/waste.dart';
-import '../features/shopping/item_sheet.dart' show itemSubtitle;
 import '../l10n/l10n.dart';
 import '../services/reminders.dart' show WasteNames;
 import '../widgets/labels.dart';
@@ -22,11 +23,11 @@ import '../widgets/labels.dart';
 abstract final class WidgetSnapshot {
   static const version = 1;
 
-  /// Tage im Voraus (Aufgaben, Essensplan, Müll).
+  /// Tage im Voraus (Aufgaben, Müll).
   static const daysAhead = 7;
 
-  static const maxShopping = 100;
   static const maxChores = 50;
+  static const maxLaundry = 20;
 
   static WasteType _waste(int i) =>
       WasteType.values[i.clamp(0, WasteType.values.length - 1)];
@@ -41,22 +42,13 @@ abstract final class WidgetSnapshot {
     final until = DateTime(today.year, today.month, today.day + daysAhead);
     final db = ctx.db;
 
-    final members = {
-      for (final m in await (db.select(
-        db.members,
-      )..where((m) => m.deleted.equals(false))).get())
-        m.id: m,
-    };
+    final members = await HouseholdRepository(ctx).byId();
     final areas = {
       for (final a in await (db.select(
         db.areas,
       )..where((a) => a.deleted.equals(false))).get())
         a.id: a,
     };
-    final departments = await (db.select(
-      db.departments,
-    )..where((d) => d.deleted.equals(false))).get();
-    final depById = {for (final d in departments) d.id: d};
 
     // Aufgaben: fällig bis in [daysAhead] Tagen; meine zuerst, dann für
     // alle, dann andere — wie auf „Heute“.
@@ -77,30 +69,12 @@ abstract final class WidgetSnapshot {
       return r != 0 ? r : order[a]!.compareTo(order[b]!);
     });
 
-    // Einkauf: offene Artikel in Standard-Abteilungsreihenfolge.
-    final open = await (db.select(db.shoppingItems)..where(
-          (i) =>
-              i.deleted.equals(false) &
-              i.status.isNotValue(ItemStatus.done.index),
-        ))
-        .get();
-    int depPos(String id) => depById[id]?.sortOrder ?? 999;
-    open.sort((a, b) {
-      final d = depPos(a.departmentId).compareTo(depPos(b.departmentId));
-      return d != 0 ? d : a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    });
-
-    final meals = await (db.select(db.mealPlanEntries)
-          ..where(
-            (m) =>
-                m.deleted.equals(false) &
-                m.day.isBetweenValues(
-                  ChoreRepository.dayKey(today),
-                  ChoreRepository.dayKey(until),
-                ),
-          )
-          ..orderBy([(m) => OrderingTerm(expression: m.day)]))
-        .get();
+    // Wäsche: offene Waschgänge; „fertig“ entscheidet die native Seite
+    // anhand von `endsAt`.
+    final loads = LaundryRepository.ranked(
+      await LaundryRepository(ctx).loads(),
+      t,
+    ).where((l) => l.status != LaundryStatus.done).toList();
 
     final pickups = await (db.select(db.wastePickups)
           ..where(
@@ -114,7 +88,7 @@ abstract final class WidgetSnapshot {
           ..orderBy([(p) => OrderingTerm(expression: p.day)]))
         .get();
 
-    // Wochentage Mo … So in der App-Sprache (für den Essensplan).
+    // Wochentage Mo … So in der App-Sprache.
     final weekday = DateFormat.E(l10n.localeName);
     final monday = today.subtract(Duration(days: today.weekday - 1));
 
@@ -125,11 +99,12 @@ abstract final class WidgetSnapshot {
         'chores': l10n.todayChores,
         'choresEmpty': l10n.todayNothingDue,
         'overdue': l10n.widgetOverdue,
-        'shopping': l10n.tabShopping,
-        'shoppingEmpty': l10n.todayShoppingEmpty,
-        'notFound': l10n.storeModeNotFound,
-        'meals': l10n.widgetMealsTitle,
-        'mealsEmpty': l10n.widgetMealsEmpty,
+        'laundry': l10n.tabLaundry,
+        'laundryEmpty': l10n.laundryEmpty,
+        'laundryReadyToHang': l10n.laundryReadyToHang,
+        'laundryReadyToPutAway': l10n.laundryReadyToPutAway,
+        'laundryWashingUntil': l10n.widgetLaundryWashingUntil,
+        'laundryDryingUntil': l10n.widgetLaundryDryingUntil,
         'today': l10n.tabToday,
         'tomorrow': l10n.widgetTomorrow,
         'wasteToday': l10n.wasteToday,
@@ -153,26 +128,16 @@ abstract final class WidgetSnapshot {
             'minutes': s.chore.effortMinutes,
           },
       ],
-      'shopping': [
-        for (final i in open.take(maxShopping))
+      'laundry': [
+        for (final l in loads.take(maxLaundry))
           {
-            'id': i.id,
-            'name': i.name,
-            'detail': itemSubtitle(i, l10n),
-            'department': depById[i.departmentId] == null
-                ? null
-                : l10n.departmentName(depById[i.departmentId]!),
-            'notFound': i.status == ItemStatus.notFound.index,
-          },
-      ],
-      'shoppingCount': open.length,
-      'meals': [
-        for (final m in meals)
-          {
-            'day': m.day,
-            'title': m.title,
-            'recipeId': m.recipeId,
-            'servings': m.servings,
+            'id': l.load.id,
+            'label': l.load.label,
+            'stage': LaundryStage.of(l.load.stage).name,
+            'endsAt': l.load.endsAt,
+            'assignee': members[l.load.assigneeId]?.name,
+            'mine':
+                (l.load.assigneeId ?? l.load.startedBy) == me,
           },
       ],
       'waste': [

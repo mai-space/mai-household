@@ -23,19 +23,9 @@
       }
     }
   },
-  "todayMeal": "Heute gibt’s",
   "todayChores": "Heute dran",
   "todayAll": "Alle",
   "todayNothingDue": "Nichts Dringendes — genießt den Tag.",
-  "todayShoppingEmpty": "Einkaufsliste ist leer",
-  "todayShoppingOpen": "{count, plural, =1{1 Artikel auf der Liste} other{{count} Artikel auf der Liste}}",
-  "@todayShoppingOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reminderChannel": "Haushalt",
   "reminderChoresTitle": "{count, plural, =1{Heute dran: 1 Aufgabe} other{Heute dran: {count} Aufgaben}}",
   "@reminderChoresTitle": {
@@ -45,5 +35,7 @@
       }
     }
   },
-  "reminderWasteTitle": "Morgen ist Abholung"
+  "reminderWasteTitle": "Morgen ist Abholung",
+  "reminderLaundryWashed": "Wäsche ist fertig – aufhängen",
+  "reminderLaundryDry": "Wäsche ist trocken – wegräumen"
 }

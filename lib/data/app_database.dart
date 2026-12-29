@@ -6,98 +6,64 @@ part 'app_database.g.dart';
 
 /// Spalten jeder geteilten Tabelle.
 ///
-/// * `id` — UUID oder feste ID eingebauter Einträge (`dep-dairy`).
-/// * `updatedAt` — Zeitstempel (hybride Uhr, ms) der letzten Änderung;
-///   beim Zusammenführen gewinnt der neuere Stand (pro Zeile).
-/// * `seq` — lokale, streng steigende Änderungsnummer; Geräte fragen
-///   „alles nach seq X“ ab. Auch übernommene Zeilen bekommen eine neue
-///   lokale seq, damit sie an Dritte weitergereicht werden.
+/// * `id` — UUID oder feste ID eingebauter Einträge (`area-kitchen`).
+/// * `updatedAt` — Zeitstempel (hybride Uhr im Format des Mai Hub:
+///   Millisekunden << 16) der letzten Änderung; beim Zusammenführen gewinnt
+///   der neuere Stand (pro Zeile).
+/// * `seq` — lokale, streng steigende Änderungsnummer für den WLAN-Abgleich;
+///   Geräte fragen „alles nach seq X“ ab. Auch übernommene Zeilen bekommen
+///   eine neue lokale seq, damit sie an Dritte weitergereicht werden.
 /// * `deleted` — Grabstein statt Löschen, damit Löschungen ankommen.
+/// * `hubRev`/`hubDirty`/`hubNode` — Stand beim Familienserver (Mai Hub):
+///   zuletzt bekannte Server-Revision, noch hochzuladen, Gerät der letzten
+///   Änderung. Gehören nur zu diesem Gerät und wandern nie per WLAN.
 mixin SyncColumns on Table {
   TextColumn get id => text()();
   IntColumn get updatedAt => integer()();
   IntColumn get seq => integer()();
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  IntColumn get hubRev => integer().withDefault(const Constant(0))();
+  BoolColumn get hubDirty => boolean().withDefault(const Constant(true))();
+  TextColumn get hubNode => text().withDefault(const Constant(''))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
 
 // ---------------------------------------------------------------------------
-// Haushalt
+// Profile (gemeinsam mit allen Mai-Apps, Hub-Sammlung `profile`)
 // ---------------------------------------------------------------------------
 
-class Members extends Table with SyncColumns {
+/// Nutzerprofil. ID = Profil-ID im Mai Hub (UUID); jede Mai-App kennt
+/// dieselben Personen. Felder wie im Protokoll § 9.
+class Profiles extends Table with SyncColumns {
   TextColumn get name => text()();
+
+  /// Kürzel (z. B. „L“), sonst aus dem Namen.
+  TextColumn get short => text().withDefault(const Constant(''))();
   IntColumn get color => integer()();
 
+  /// `adult`, `child` oder `pet`.
+  TextColumn get kind => text().withDefault(const Constant('adult'))();
+  IntColumn get birthYear => integer().nullable()();
+
+  /// Konto im Mai Hub, wenn das Profil einer Person mit eigenem Konto gehört.
+  TextColumn get userId => text().nullable()();
+
+  /// Unbekannte Felder des Hub-Datensatzes (JSON), damit andere Apps beim
+  /// Zurückschreiben nichts verlieren (`managed_by`, `avatar_blob` …).
+  TextColumn get extra => text().withDefault(const Constant('{}'))();
+}
+
+/// Haushalts-Einstellungen je Profil. ID = Profil-ID.
+@DataClassName('MemberPref')
+class Members extends Table with SyncColumns {
   /// Pausiert (Urlaub): wird bei „reihum“ übersprungen.
   BoolColumn get paused => boolean().withDefault(const Constant(false))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-}
 
-// ---------------------------------------------------------------------------
-// Einkauf
-// ---------------------------------------------------------------------------
-
-class Stores extends Table with SyncColumns {
-  TextColumn get name => text()();
-  IntColumn get color => integer()();
-  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-}
-
-class Departments extends Table with SyncColumns {
-  /// `null` bei eingebauten Abteilungen → Name aus der Übersetzung.
-  TextColumn get name => text().nullable()();
-  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-}
-
-/// Gang-Reihenfolge je Laden. ID = `<storeId>|<departmentId>`.
-class StoreDepartmentOrders extends Table with SyncColumns {
-  TextColumn get storeId => text()();
-  TextColumn get departmentId => text()();
-  RealColumn get position => real()();
-}
-
-class ShoppingItems extends Table with SyncColumns {
-  TextColumn get name => text()();
-
-  /// `TextNorm.key(name)` — für Zusammenführen und Historie.
-  TextColumn get normalized => text()();
-  RealColumn get amount => real().nullable()();
-  TextColumn get unit => text().nullable()();
-  TextColumn get note => text().nullable()();
-  TextColumn get departmentId => text()();
-
-  /// Kommagetrennte Laden-IDs; leer = egal.
-  TextColumn get storeIds => text().withDefault(const Constant(''))();
-
-  /// `ItemStatus`-Index (offen, erledigt, gab's nicht).
-  IntColumn get status => integer().withDefault(const Constant(0))();
-  TextColumn get addedBy => text().nullable()();
-
-  /// Herkunft, z. B. „Lasagne (Do)“, wenn aus einem Rezept.
-  TextColumn get source => text().nullable()();
-  IntColumn get createdAt => integer()();
-  IntColumn get doneAt => integer().nullable()();
-  TextColumn get doneStoreId => text().nullable()();
-}
-
-/// Was der Haushalt schon einmal gekauft hat. ID = normalisierter Name.
-class ProductMemories extends Table with SyncColumns {
-  TextColumn get name => text()();
-  TextColumn get departmentId => text()();
-
-  /// Laden-ID → Anzahl Käufe dort, als `id:n,id:n`.
-  TextColumn get storeCounts => text().withDefault(const Constant(''))();
-  IntColumn get usageCount => integer().withDefault(const Constant(0))();
-  IntColumn get lastBoughtAt => integer().nullable()();
-
-  /// Gleitender Mittelwert der Tage zwischen zwei Käufen.
-  RealColumn get avgIntervalDays => real().nullable()();
-
-  /// „Immer da haben“ (Vorrat) — Vorschlag, wenn lange nicht gekauft.
-  BoolColumn get staple => boolean().withDefault(const Constant(false))();
+  /// Macht im Haushalt mit (Kinder/Haustiere aus anderen Apps nicht immer).
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
 }
 
 // ---------------------------------------------------------------------------
@@ -147,52 +113,33 @@ class WastePickups extends Table with SyncColumns {
 }
 
 // ---------------------------------------------------------------------------
-// Küche
+// Wäsche
 // ---------------------------------------------------------------------------
 
-class Recipes extends Table with SyncColumns {
-  TextColumn get title => text()();
-  IntColumn get servings => integer().withDefault(const Constant(4))();
-  IntColumn get prepMinutes => integer().nullable()();
-  IntColumn get cookMinutes => integer().nullable()();
-  IntColumn get restMinutes => integer().nullable()();
+/// Ein Waschgang: läuft → fertig (aufhängen/trocknen) → weggeräumt.
+class LaundryLoads extends Table with SyncColumns {
+  /// Freitext, z. B. „Buntwäsche 40°“ oder „Handtücher“.
+  TextColumn get label => text()();
 
-  /// 0 = keine Angabe, 1 leicht, 2 mittel, 3 anspruchsvoll.
-  IntColumn get difficulty => integer().withDefault(const Constant(0))();
+  /// `LaundryStage`-Index.
+  IntColumn get stage => integer().withDefault(const Constant(0))();
+  IntColumn get startedAt => integer()();
 
-  /// Eine Zutat pro Zeile („200 g Mehl“), Reihenfolge der Verwendung.
-  TextColumn get ingredients => text().withDefault(const Constant(''))();
+  /// Ende des Programms (Erinnerung „Wäsche ist fertig“).
+  IntColumn get endsAt => integer()();
+  TextColumn get startedBy => text().nullable()();
 
-  /// Schritte, durch Leerzeile getrennt.
-  TextColumn get steps => text().withDefault(const Constant(''))();
-  TextColumn get tips => text().nullable()();
-
-  /// Anekdote / Familiengeschichte (steht am Ende des Rezepts).
-  TextColumn get story => text().nullable()();
-  TextColumn get source => text().nullable()();
-
-  /// Kommagetrennte Schlagworte.
-  TextColumn get tags => text().withDefault(const Constant(''))();
-
-  /// Kommagetrennte Sammlungs-IDs.
-  TextColumn get collectionIds => text().withDefault(const Constant(''))();
-  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
-  TextColumn get createdBy => text().nullable()();
-  IntColumn get createdAt => integer()();
-  IntColumn get lastCookedAt => integer().nullable()();
+  /// Wer aufhängt/wegräumt (Profil-ID); `null` = wer Zeit hat.
+  TextColumn get assigneeId => text().nullable()();
+  IntColumn get doneAt => integer().nullable()();
+  TextColumn get doneBy => text().nullable()();
 }
 
-class RecipeCollections extends Table with SyncColumns {
+/// Waschprogramme zum schnellen Starten (Name + Dauer).
+class LaundryPrograms extends Table with SyncColumns {
   TextColumn get name => text()();
-  IntColumn get color => integer().withDefault(const Constant(0))();
-}
-
-class MealPlanEntries extends Table with SyncColumns {
-  TextColumn get day => text()();
-  TextColumn get recipeId => text().nullable()();
-  TextColumn get title => text()();
-  IntColumn get servings => integer().nullable()();
-  TextColumn get cookId => text().nullable()();
+  IntColumn get minutes => integer()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
 // ---------------------------------------------------------------------------
@@ -207,7 +154,16 @@ class LocalSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-/// Bekannte Geräte im Haushalt und Sync-Stand.
+/// Abhol-Stand je Space beim Familienserver (Mai Hub).
+class HubState extends Table {
+  TextColumn get spaceId => text()();
+  IntColumn get cursor => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {spaceId};
+}
+
+/// Bekannte Geräte im Haushalt und Sync-Stand (WLAN, ohne Server).
 class Peers extends Table {
   TextColumn get deviceId => text()();
   TextColumn get name => text()();
@@ -226,20 +182,16 @@ class Peers extends Table {
 
 @DriftDatabase(
   tables: [
+    Profiles,
     Members,
-    Stores,
-    Departments,
-    StoreDepartmentOrders,
-    ShoppingItems,
-    ProductMemories,
     Areas,
     Chores,
     ChoreCompletions,
     WastePickups,
-    Recipes,
-    RecipeCollections,
-    MealPlanEntries,
+    LaundryLoads,
+    LaundryPrograms,
     LocalSettings,
+    HubState,
     Peers,
   ],
 )
@@ -248,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? openAppDatabase());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -256,8 +208,23 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _createIndexes();
     },
-    // Ab Version 2: nur additive Schritte, je ein `if (from < n)`-Block.
-    onUpgrade: (m, from, to) async {},
+    // Version 2 ist der Neuanfang (Haushalt ohne Küche/Einkauf, Profile,
+    // Familienserver): Bestände der Vorabversion werden verworfen, die App
+    // richtet sich neu ein. Ab hier wieder nur additive Schritte, je ein
+    // `if (from < n)`-Block.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        final tables = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name NOT LIKE 'sqlite_%'",
+        ).get();
+        for (final t in tables) {
+          await customStatement('DROP TABLE IF EXISTS "${t.read<String>('name')}"');
+        }
+        await m.createAll();
+        await _createIndexes();
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = OFF');
     },
@@ -269,10 +236,21 @@ class AppDatabase extends _$AppDatabase {
         'CREATE INDEX IF NOT EXISTS idx_${table}_seq ON $table (seq)',
       );
     }
-    await customStatement(
-      'CREATE INDEX IF NOT EXISTS idx_shopping_items_status '
-      'ON shopping_items (deleted, status)',
-    );
+    for (final table in syncTableNames) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_${table}_hub ON $table (hub_dirty)',
+      );
+      // Jede lokale Änderung (neuer Zeitstempel) muss zum Familienserver.
+      // Der Hub-Abgleich setzt `hub_dirty` danach in einem eigenen Schritt
+      // zurück, wenn er selbst geschrieben hat.
+      await customStatement(
+        'CREATE TRIGGER IF NOT EXISTS trg_${table}_hub_dirty '
+        'AFTER UPDATE OF updated_at ON $table '
+        'WHEN NEW.updated_at <> OLD.updated_at '
+        "BEGIN UPDATE $table SET hub_dirty = 1, hub_node = '' "
+        'WHERE id = NEW.id; END',
+      );
+    }
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_chore_completions_chore '
       'ON chore_completions (chore_id, done_at)',
@@ -281,18 +259,17 @@ class AppDatabase extends _$AppDatabase {
 
   /// SQL-Namen aller geteilten Tabellen (Reihenfolge = Sync-Reihenfolge).
   static const syncTableNames = [
+    'profiles',
     'members',
-    'stores',
-    'departments',
-    'store_department_orders',
     'areas',
-    'product_memories',
-    'shopping_items',
     'chores',
     'chore_completions',
     'waste_pickups',
-    'recipe_collections',
-    'recipes',
-    'meal_plan_entries',
+    'laundry_programs',
+    'laundry_loads',
   ];
+
+  /// Tabellen im gemeinsamen Hub-Bereich (`hub`, Profile) — alle anderen
+  /// geteilten Tabellen liegen im Bereich `household`.
+  static const hubTables = {'profiles'};
 }

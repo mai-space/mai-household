@@ -1,22 +1,4 @@
 {
-  "depProduce": "Fruit & vegetables",
-  "depBakery": "Bakery",
-  "depDairy": "Dairy & chilled",
-  "depMeat": "Meat & sausages",
-  "depFish": "Fish",
-  "depFrozen": "Frozen",
-  "depPasta": "Pasta, rice & grains",
-  "depCanned": "Canned & ready meals",
-  "depBaking": "Baking",
-  "depSpices": "Spices, oil & sauces",
-  "depBreakfast": "Breakfast, coffee & tea",
-  "depSweets": "Sweets & snacks",
-  "depDrinks": "Drinks",
-  "depDrugstore": "Toiletries",
-  "depHousehold": "Household & cleaning",
-  "depBaby": "Baby",
-  "depPet": "Pets",
-  "depOther": "Other",
   "areaGeneral": "Whole home",
   "areaKitchen": "Kitchen",
   "areaBath": "Bathroom",
@@ -44,5 +26,7 @@
   "wastePaper": "Paper",
   "wastePackaging": "Packaging",
   "wasteGlass": "Glass",
-  "wasteOther": "Other"
+  "wasteOther": "Other",
+  "tplIroning": "Ironing",
+  "tplLaundryFold": "Fold laundry"
 }

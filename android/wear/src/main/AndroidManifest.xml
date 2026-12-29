@@ -49,7 +49,7 @@
             </intent-filter>
         </service>
 
-        <!-- Kacheln: Aufgaben heute, Einkaufsliste, Essensplan. -->
+        <!-- Kacheln: Aufgaben heute, Wäsche. -->
         <service
             android:name=".ChoresTileService"
             android:exported="true"
@@ -64,30 +64,17 @@
                 android:resource="@drawable/ic_chores" />
         </service>
         <service
-            android:name=".ShoppingTileService"
+            android:name=".LaundryTileService"
             android:exported="true"
-            android:icon="@drawable/ic_shopping"
-            android:label="@string/tile_shopping"
+            android:icon="@drawable/ic_laundry"
+            android:label="@string/tile_laundry"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_shopping" />
-        </service>
-        <service
-            android:name=".MealsTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_meals"
-            android:label="@string/tile_meals"
-            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
-            <intent-filter>
-                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_meals" />
+                android:resource="@drawable/ic_laundry" />
         </service>
 
         <!-- Komplikationen fürs Zifferblatt. Aktualisiert wird bei neuem
@@ -110,26 +97,10 @@
                 android:value="3600" />
         </service>
         <service
-            android:name=".ShoppingComplicationService"
+            android:name=".LaundryComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_shopping"
-            android:label="@string/tile_shopping"
-            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
-            <intent-filter>
-                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
-            </intent-filter>
-            <meta-data
-                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-                android:value="SHORT_TEXT,LONG_TEXT" />
-            <meta-data
-                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
-                android:value="3600" />
-        </service>
-        <service
-            android:name=".MealsComplicationService"
-            android:exported="true"
-            android:icon="@drawable/ic_meals"
-            android:label="@string/tile_meals"
+            android:icon="@drawable/ic_laundry"
+            android:label="@string/tile_laundry"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />

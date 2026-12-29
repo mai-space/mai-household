@@ -6,12 +6,16 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../data/data_context.dart';
 import '../data/repositories/chore_repository.dart';
+import '../data/repositories/laundry_repository.dart';
+import '../domain/laundry/laundry.dart';
 import '../domain/waste/waste.dart';
 import '../l10n/l10n.dart';
 
 /// Lokale Erinnerungen — bewusst sparsam:
 /// * eine Tageszusammenfassung („Heute dran: …“) zur gewählten Uhrzeit,
-/// * Müllabfuhr am Vorabend.
+/// * Müllabfuhr am Vorabend,
+/// * Wäsche ist fertig (Waschmaschine/Trockner) — für wen sie zugeteilt ist
+///   bzw. wer sie gestartet hat.
 ///
 /// Geplant werden die nächsten Tage im Voraus und bei jeder Änderung neu
 /// (kein Server, kein Push).
@@ -149,6 +153,25 @@ class Reminders {
         entry.value.map(strings.wasteTypeName).join(' · '),
       );
     }
+
+    // Wäsche: Ende des Programms.
+    final loads = await LaundryRepository(ctx).loads();
+    for (final l in loads) {
+      final stage = LaundryStage.of(l.stage);
+      if (stage == LaundryStage.done) continue;
+      final who = l.assigneeId ?? l.startedBy;
+      if (who != null && who != ctx.memberId) continue;
+      final at = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.local, l.endsAt);
+      if (at.isBefore(now)) continue;
+      await _schedule(
+        id++,
+        at,
+        stage == LaundryStage.washing
+            ? strings.reminderLaundryWashed
+            : strings.reminderLaundryDry,
+        l.label,
+      );
+    }
   }
 
   Future<void> _schedule(
@@ -170,6 +193,7 @@ class Reminders {
       ),
       iOS: const DarwinNotificationDetails(),
     ),
+    // Ungefähr reicht (keine Berechtigung für exakte Wecker nötig).
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
   );
 }

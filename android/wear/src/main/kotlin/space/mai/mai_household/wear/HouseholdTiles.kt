@@ -23,11 +23,8 @@ import java.time.ZoneId
 /** Aufgaben heute. */
 class ChoresTileService : HouseholdTileService(Section.CHORES)
 
-/** Einkaufsliste. */
-class ShoppingTileService : HouseholdTileService(Section.SHOPPING)
-
-/** Essensplan. */
-class MealsTileService : HouseholdTileService(Section.MEALS)
+/** Wäsche: laufende Waschgänge. */
+class LaundryTileService : HouseholdTileService(Section.LAUNDRY)
 
 /**
  * Kachel: Überschrift mit Anzahl, darunter die ersten Einträge. Tippen auf
@@ -76,7 +73,7 @@ abstract class HouseholdTileService(private val section: Section) : TileService(
         if (!WatchStore.takeClick(this, clickId)) return
         val kind = parts[1]
         val id = parts.subList(2, parts.size - 1).joinToString("|")
-        if (kind != KIND_CHORE && kind != KIND_SHOP || id.isEmpty()) return
+        if (kind != KIND_CHORE || id.isEmpty()) return
         WatchStore.toggle(this, kind, id, System.currentTimeMillis())
         PhoneLink.sendOutbox(this)
         Refresh.complications(this)
@@ -134,7 +131,7 @@ object TileLayout {
 
         val title = when {
             model == null -> context.getString(titleRes(section))
-            model.open > 0 && section != Section.MEALS -> model.title + " · " + model.open
+            model.open > 0 -> model.title + " · " + model.open
             else -> model.title
         }
         column.addContent(
@@ -161,7 +158,7 @@ object TileLayout {
             }
             for (row in rows) {
                 column.addContent(
-                    if (section == Section.MEALS) mealRow(row, open) else checkRow(section, row, nonce),
+                    if (section == Section.LAUNDRY) infoRow(row, open) else checkRow(section, row, nonce),
                 )
                 column.addContent(spacer(4f))
             }
@@ -203,8 +200,7 @@ object TileLayout {
 
     private fun titleRes(section: Section) = when (section) {
         Section.CHORES -> R.string.tile_chores
-        Section.SHOPPING -> R.string.tile_shopping
-        Section.MEALS -> R.string.tile_meals
+        Section.LAUNDRY -> R.string.tile_laundry
     }
 
     /** Abhakbare Zeile. */
@@ -240,15 +236,15 @@ object TileLayout {
         return chip(content, click, if (row.checked) CHIP_DONE else CHIP, row.title)
     }
 
-    /** Gericht mit Tag; Tippen öffnet die Liste auf der Uhr. */
-    private fun mealRow(row: Row, open: ActionBuilders.Action): LayoutElementBuilders.LayoutElement {
+    /** Waschgang mit Zustand; Tippen öffnet die Liste auf der Uhr. */
+    private fun infoRow(row: Row, open: ActionBuilders.Action): LayoutElementBuilders.LayoutElement {
         val content = LayoutElementBuilders.Column.Builder()
             .setWidth(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
             .addContent(text(row.subtitle ?: "", 11f, PRIMARY))
             .addContent(text(row.title, 14f, ON_SURFACE))
             .build()
-        return chip(content, clickable("meal:${row.id}", open), CHIP, row.title)
+        return chip(content, clickable("laundry:${row.id}", open), CHIP, row.title)
     }
 
     private fun chip(

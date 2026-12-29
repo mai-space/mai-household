@@ -15,11 +15,8 @@ import androidx.wear.watchface.complications.datasource.SuspendingComplicationDa
 /** Offene Aufgaben heute (Anzahl bzw. nächste Aufgabe). */
 class ChoresComplicationService : HouseholdComplicationService(Section.CHORES)
 
-/** Offene Einkäufe (Anzahl bzw. die ersten Artikel). */
-class ShoppingComplicationService : HouseholdComplicationService(Section.SHOPPING)
-
-/** Heutiges Essen. */
-class MealsComplicationService : HouseholdComplicationService(Section.MEALS)
+/** Wäsche: was jetzt zu tun ist (Anzahl bzw. nächster Waschgang). */
+class LaundryComplicationService : HouseholdComplicationService(Section.LAUNDRY)
 
 /** Komplikation fürs Zifferblatt; Tippen öffnet die Liste auf der Uhr. */
 abstract class HouseholdComplicationService(private val section: Section) :
@@ -34,8 +31,7 @@ abstract class HouseholdComplicationService(private val section: Section) :
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
         val preview = when (section) {
             Section.CHORES -> Texts("2", getString(R.string.short_chores), getString(R.string.tile_chores))
-            Section.SHOPPING -> Texts("5", getString(R.string.short_shopping), getString(R.string.tile_shopping))
-            Section.MEALS -> Texts(getString(R.string.short_meals), getString(R.string.short_meals), getString(R.string.tile_meals))
+            Section.LAUNDRY -> Texts("1", getString(R.string.short_laundry), getString(R.string.tile_laundry))
         }
         return data(type, preview, null)
     }
@@ -47,20 +43,11 @@ abstract class HouseholdComplicationService(private val section: Section) :
         val shortTitle = getString(
             when (section) {
                 Section.CHORES -> R.string.short_chores
-                Section.SHOPPING -> R.string.short_shopping
-                Section.MEALS -> R.string.short_meals
+                Section.LAUNDRY -> R.string.short_laundry
             },
         )
         if (model == null) return Texts("–", shortTitle, getString(R.string.setup))
-        return when (section) {
-            Section.CHORES, Section.SHOPPING -> Texts(model.open.toString(), shortTitle, model.line)
-            // Kurz: erstes Gericht von heute (das Zifferblatt kürzt selbst).
-            Section.MEALS -> Texts(
-                if (model.open > 0) model.rows.first().title else "–",
-                shortTitle,
-                model.line,
-            )
-        }
+        return Texts(model.open.toString(), shortTitle, model.line)
     }
 
     private fun data(type: ComplicationType, texts: Texts, tap: PendingIntent?): ComplicationData? {
@@ -85,8 +72,7 @@ abstract class HouseholdComplicationService(private val section: Section) :
 
     private fun iconRes() = when (section) {
         Section.CHORES -> R.drawable.ic_chores
-        Section.SHOPPING -> R.drawable.ic_shopping
-        Section.MEALS -> R.drawable.ic_meals
+        Section.LAUNDRY -> R.drawable.ic_laundry
     }
 
     private fun plain(text: String) = PlainComplicationText.Builder(text).build()

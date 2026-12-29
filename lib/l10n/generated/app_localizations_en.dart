@@ -85,58 +85,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingRestore => 'I have a backup';
 
   @override
-  String get depProduce => 'Fruit & vegetables';
-
-  @override
-  String get depBakery => 'Bakery';
-
-  @override
-  String get depDairy => 'Dairy & chilled';
-
-  @override
-  String get depMeat => 'Meat & sausages';
-
-  @override
-  String get depFish => 'Fish';
-
-  @override
-  String get depFrozen => 'Frozen';
-
-  @override
-  String get depPasta => 'Pasta, rice & grains';
-
-  @override
-  String get depCanned => 'Canned & ready meals';
-
-  @override
-  String get depBaking => 'Baking';
-
-  @override
-  String get depSpices => 'Spices, oil & sauces';
-
-  @override
-  String get depBreakfast => 'Breakfast, coffee & tea';
-
-  @override
-  String get depSweets => 'Sweets & snacks';
-
-  @override
-  String get depDrinks => 'Drinks';
-
-  @override
-  String get depDrugstore => 'Toiletries';
-
-  @override
-  String get depHousehold => 'Household & cleaning';
-
-  @override
-  String get depBaby => 'Baby';
-
-  @override
-  String get depPet => 'Pets';
-
-  @override
-  String get depOther => 'Other';
+  String get backupTooOld =>
+      'This backup is from the preview version (with kitchen and shopping) and can no longer be restored.';
 
   @override
   String get areaGeneral => 'Whole home';
@@ -221,6 +171,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wasteOther => 'Other';
+
+  @override
+  String get tplIroning => 'Ironing';
+
+  @override
+  String get tplLaundryFold => 'Fold laundry';
 
   @override
   String get choreAdd => 'Chore';
@@ -457,6 +413,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wasteDeleteFuture => 'Delete all future dates';
 
   @override
+  String get fairSplit => 'Split fairly';
+
+  @override
+  String get fairSplitAi => 'Suggest with AI';
+
+  @override
+  String get fairSplitNothing => 'No recurring chores to split.';
+
+  @override
+  String get fairSplitApplied => 'Assignments applied';
+
+  @override
+  String get fairSplitApply => 'Apply';
+
+  @override
   String get appTitle => 'Haushalt';
 
   @override
@@ -487,13 +458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabToday => 'Today';
 
   @override
-  String get tabShopping => 'Shopping';
-
-  @override
   String get tabChores => 'Chores';
-
-  @override
-  String get tabKitchen => 'Kitchen';
 
   @override
   String get commonRetry => 'Try again';
@@ -516,7 +481,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your previous data could no longer be decrypted on this device and was set aside. If you share your household with other devices, the shared lists come back with the next sync.';
 
   @override
-  String get householdTitle => 'Household';
+  String get tabLaundry => 'Laundry';
+
+  @override
+  String get tabWaste => 'Bins';
+
+  @override
+  String get householdTitle => 'Family & settings';
 
   @override
   String get householdPeople => 'People';
@@ -530,7 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberAdd => 'Add person';
 
   @override
-  String get memberAddHint => 'Also without a phone, e.g. kids';
+  String get memberAddHint => 'Even without their own phone, e.g. kids';
 
   @override
   String get memberPaused => 'Paused (e.g. holiday)';
@@ -542,11 +513,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberRemove => 'Remove from household';
 
   @override
-  String get householdSharing => 'Sharing over Wi-Fi';
+  String get householdSharing => 'Without a server: share over Wi-Fi';
 
   @override
   String get householdSharingIntro =>
-      'No account, no cloud: devices on the same Wi-Fi sync directly and encrypted while the app is open.';
+      'No account, no server: devices on the same Wi-Fi sync directly and encrypted while the app is open.';
 
   @override
   String get householdLeave => 'Leave household';
@@ -583,7 +554,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get householdPrivacy =>
-      'All data stays on your devices. No account, no server, no ads. Sharing only happens directly between your devices on the same Wi-Fi, encrypted with a key from the QR code.';
+      'All data stays on your devices. No account needed, no ads, no analytics. Data is only shared when you turn it on: directly over Wi-Fi or end-to-end encrypted through your own family server.';
 
   @override
   String get shareInviteTitle => 'Add a device';
@@ -701,7 +672,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingIntro =>
-      'Shopping list, chores and your recipe book — in one place, no account, everything stays with you.';
+      'Chores, bin collection and laundry — shared fairly in the family, no account, everything stays with you.';
 
   @override
   String get onboardingName => 'What’s your name?';
@@ -714,17 +685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingJoinHint =>
-      'Someone in your household already uses the app? Scan the QR code on their device.';
-
-  @override
-  String get onboardingStores => 'Where do you shop?';
-
-  @override
-  String get onboardingStoresHint =>
-      'Items can be assigned to a store; in the store you see them in aisle order.';
-
-  @override
-  String get onboardingStoresMore => 'You can add more stores later.';
+      'Someone in your family already uses the app? Scan the QR code on their device (family server or Wi-Fi).';
 
   @override
   String get onboardingChores => 'What needs doing at your place?';
@@ -737,463 +698,364 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFinish => 'Let’s go';
 
   @override
-  String get kitchenRecipes => 'Recipes';
+  String get onboardingPeople => 'Who is part of it?';
 
   @override
-  String get kitchenPlan => 'Meal plan';
+  String get onboardingPeopleHint =>
+      'Add the people you share chores with — kids without a phone too.';
 
   @override
-  String get recipeAdd => 'Recipe';
+  String get onboardingPeopleMore =>
+      'With a family server, profiles from the other Mai apps join automatically.';
 
   @override
-  String get recipeEdit => 'Edit recipe';
+  String get profileKind => 'Type';
 
   @override
-  String get recipeAll => 'All';
+  String get profileAdult => 'Adult';
 
   @override
-  String get recipeFavorites => 'Favourites';
+  String get profileChild => 'Child';
 
   @override
-  String get recipeFavorite => 'Favourite';
+  String get profilePet => 'Pet';
 
   @override
-  String get recipeNewCollection => 'Collection';
+  String get hubTitle => 'Family server';
 
   @override
-  String get recipeSearch => 'Search recipe or ingredient';
+  String get hubConnect => 'Connect to family server';
 
   @override
-  String get recipeEmptyTitle => 'Your recipe book';
-
-  @override
-  String get recipeEmptyMessage =>
-      'Write down your favourite recipes — or paste a whole recipe as text. Family stories belong here too.';
-
-  @override
-  String get recipeNoMatch => 'Nothing found';
-
-  @override
-  String recipeServings(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count servings',
-      one: '1 serving',
-    );
-    return '$_temp0';
+  String hubConnectedTo(String server) {
+    return 'Connected to $server';
   }
 
   @override
-  String get recipeServingsLabel => 'Servings';
+  String get hubIntroShort =>
+      'Optional: share with the whole family through your own server';
 
   @override
-  String recipeMinutes(int count) {
-    return '$count min';
+  String get hubIntro =>
+      'With your own family server (Mai Hub) you share chores, bin collection and laundry with every family member — even on the go. Everything is encrypted on the device; the server only sees unreadable data. Without a server the app works just the same, on this device or over Wi-Fi.';
+
+  @override
+  String get hubStatusError => 'Family server unreachable';
+
+  @override
+  String get hubStatusConnected => 'Synced with the family server';
+
+  @override
+  String get hubSyncing => 'Syncing …';
+
+  @override
+  String get hubWaiting => 'Waiting for a family member to grant access';
+
+  @override
+  String get hubWaitingHint =>
+      'As soon as someone in the family opens the app, the keys are shared with you. Until then your data stays on this device.';
+
+  @override
+  String get hubErrorUnreachable =>
+      'Server unreachable. Check the address and your connection.';
+
+  @override
+  String get hubErrorIncompatible =>
+      'No compatible Mai Hub runs at this address.';
+
+  @override
+  String get hubErrorHandle => 'This account name is invalid or already taken.';
+
+  @override
+  String get hubErrorCode => 'The code is wrong or has expired.';
+
+  @override
+  String get hubErrorFingerprint =>
+      'Joined, but the safety code did not match. Please compare it in person.';
+
+  @override
+  String get hubErrorIdentity =>
+      'A family member’s key has changed. Compare the safety code before you keep sharing.';
+
+  @override
+  String get hubErrorRecovery =>
+      'Recovery failed. Check the account name and key.';
+
+  @override
+  String get hubErrorLink =>
+      'The pairing code has expired or was already used.';
+
+  @override
+  String get hubErrorServer => 'The family server reported an error.';
+
+  @override
+  String get hubScanInvite => 'Scan invitation';
+
+  @override
+  String get hubScanInviteHint =>
+      'QR code from a family member or one of your devices';
+
+  @override
+  String get hubScanJoinHint => 'Join another family or pair a device';
+
+  @override
+  String get hubSetupNew => 'Set up a new server';
+
+  @override
+  String get hubSetupNewHint =>
+      'You are the first person on your server (code from the server log)';
+
+  @override
+  String get hubEnterCode => 'Enter invitation code';
+
+  @override
+  String get hubEnterCodeHint =>
+      'Instead of a QR code: address and code by hand';
+
+  @override
+  String get hubRecover => 'Recover account';
+
+  @override
+  String get hubRecoverHint => 'Lost all devices? Use your recovery key';
+
+  @override
+  String get hubFamily => 'Family';
+
+  @override
+  String get hubInvite => 'Invite a family member';
+
+  @override
+  String get hubInviteHint => 'QR code to scan on the other phone';
+
+  @override
+  String get hubLinkDevice => 'Pair another device';
+
+  @override
+  String get hubLinkDeviceHint =>
+      'Connect your tablet or another Mai app to your account';
+
+  @override
+  String get hubSafety => 'Security';
+
+  @override
+  String get hubFingerprint => 'Your safety code';
+
+  @override
+  String get hubRecoveryCreate => 'Create recovery key';
+
+  @override
+  String get hubRecoveryCreateHint =>
+      'Without it, shared data is lost if you lose all devices';
+
+  @override
+  String get hubDisconnect => 'Disconnect';
+
+  @override
+  String get hubDisconnectHint => 'Data stays on this device';
+
+  @override
+  String get hubDisconnectConfirm =>
+      'This device stops syncing with the family server. Your data stays here; everyone else keeps theirs.';
+
+  @override
+  String get hubFamilyName => 'Family name';
+
+  @override
+  String get hubFamilyNameHint => 'e.g. The Examples';
+
+  @override
+  String get hubInviteShow =>
+      'Have the new family member scan this code in the Household app (Family & settings → Family server → Scan invitation). Valid for 3 days, single use.';
+
+  @override
+  String hubInviteFingerprint(String code) {
+    return 'Safety code to compare: $code';
   }
 
   @override
-  String get recipeTitle => 'Dish name';
+  String get hubLinkShow =>
+      'Scan this code on the other device or in the other Mai app. Valid for 10 minutes.';
 
   @override
-  String get recipeNeedsTitle => 'Please give the recipe a name.';
+  String get hubLinkWarning =>
+      'Whoever scans this code gets access to your account. Only use it on your own devices.';
 
   @override
-  String get recipeIngredients => 'Ingredients';
+  String get hubRecoveryTitle => 'Recovery key';
 
   @override
-  String get recipeIngredientsHint =>
-      'One per line, in order of use:\n200 g flour\n2 eggs\nFor the sauce:';
+  String get hubRecoveryText =>
+      'Write this key down or print it and keep it safe. It is only shown now.';
 
   @override
-  String get recipeSteps => 'Method';
+  String get hubCopy => 'Copy';
 
   @override
-  String get recipeStepsHint =>
-      'Separate steps with a blank line. Times like “20 minutes” become timers in cooking mode.';
+  String get hubRecoveryDone => 'Saved it';
 
   @override
-  String get recipeMoreDetails => 'More details (times, tips, story …)';
+  String get hubSetupCode => 'Setup code';
 
   @override
-  String get recipePrep => 'Prep';
+  String get hubInviteCode => 'Invitation code';
 
   @override
-  String get recipeCook => 'Cook';
+  String get hubRecoveryKey => 'Recovery key';
 
   @override
-  String get recipeRest => 'Rest';
+  String get hubServer => 'Server address';
 
   @override
-  String get recipeEasy => 'Easy';
+  String get hubHandle => 'Account name';
 
   @override
-  String get recipeMedium => 'Medium';
+  String get hubHandleHint => 'Lowercase letters, digits, dot or dash';
 
   @override
-  String get recipeHard => 'Challenging';
+  String get hubPrivacyNote =>
+      'The app only connects to this address. Content is encrypted on the device; the server cannot read it.';
 
   @override
-  String get recipeTags => 'Tags';
+  String get hubJoinTitle => 'Join family';
 
   @override
-  String get recipeTagsHint => 'e.g. vegetarian, summer, Italian';
-
-  @override
-  String get recipeTips => 'Tips & tricks';
-
-  @override
-  String get recipeStory => 'The story behind it';
-
-  @override
-  String get recipeStoryHint =>
-      'What does this dish remind you of? Who is it from?';
-
-  @override
-  String get recipeSource => 'Source';
-
-  @override
-  String recipeSourceLabel(String name) {
-    return 'Source: $name';
+  String hubJoinFamily(String name) {
+    return 'Join $name';
   }
 
   @override
-  String get recipePasteTitle => 'Paste a whole recipe';
+  String get hubJoin => 'Join';
 
   @override
-  String get recipePasteHint =>
-      'Paste text — ingredients and method are detected automatically.';
+  String get hubJoined => 'Connected to the family server';
 
   @override
-  String get recipePasteApply => 'Apply';
+  String get aiTitle => 'AI (optional)';
 
   @override
-  String get recipeGone => 'This recipe no longer exists.';
+  String get aiEnable => 'AI via the family server';
 
   @override
-  String recipeDeleted(String name) {
+  String get aiEnableHint => 'E.g. split chores fairly. Default: off';
+
+  @override
+  String get aiConsentTitle => 'Turn on AI?';
+
+  @override
+  String get aiConsentText =>
+      'For AI suggestions the request (chores, effort, people only as short codes) is sent in plain text to your family server and is not stored there. You decide each time whether to apply a suggestion.';
+
+  @override
+  String get aiConsentAccept => 'Turn on';
+
+  @override
+  String get aiError => 'The AI did not return a usable suggestion right now.';
+
+  @override
+  String get aiSuggestionHint =>
+      'AI suggestion — nothing changes until you tap “Apply”.';
+
+  @override
+  String get hubErrorInsecure =>
+      'The family server must be reachable over HTTPS.';
+
+  @override
+  String laundryWashing(int minutes) {
+    return 'Washing, $minutes min left';
+  }
+
+  @override
+  String get laundryReadyToHang => 'Done – hang it up';
+
+  @override
+  String get laundryDrying => 'Drying';
+
+  @override
+  String get laundryReadyToPutAway => 'Dry – put it away';
+
+  @override
+  String get laundryDone => 'Put away';
+
+  @override
+  String get laundryEmpty => 'No laundry in progress';
+
+  @override
+  String get laundryEmptyHint =>
+      'Start a load — the app reminds you when it is done and shows who hangs it up.';
+
+  @override
+  String get laundryPrograms => 'Wash programs';
+
+  @override
+  String get laundryStart => 'Start a load';
+
+  @override
+  String get laundryStartTitle => 'Which program?';
+
+  @override
+  String get laundryDoneToday => 'Put away today';
+
+  @override
+  String get laundryHang => 'Hang up';
+
+  @override
+  String get laundryPutAway => 'Put away';
+
+  @override
+  String get laundryWho => 'Who takes care of it?';
+
+  @override
+  String laundryDeleted(String name) {
     return '“$name” deleted';
   }
 
   @override
-  String get recipePlan => 'Add to meal plan';
+  String get laundryHangLine => 'Hung up (drying rack)';
 
   @override
-  String get recipeToList => 'Shop';
+  String get laundryDryer => 'Into the dryer';
 
   @override
-  String get recipeCookNow => 'Cook';
-
-  @override
-  String get recipeToListTitle => 'What do you need?';
-
-  @override
-  String get recipeToListHint =>
-      'Uncheck what you already have. Matching items on the list are merged.';
-
-  @override
-  String recipeToListConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count ingredients',
-      one: 'Add 1 ingredient',
-    );
-    return '$_temp0';
+  String laundryMinutes(int minutes) {
+    return '$minutes min';
   }
 
   @override
-  String get cookStep => 'Step';
-
-  @override
-  String cookStepOf(int a, int b) {
-    return '$a / $b';
+  String laundryUpdated(String name) {
+    return '“$name” moved on';
   }
 
   @override
-  String get cookBack => 'Back';
-
-  @override
-  String get cookNext => 'Next';
-
-  @override
-  String get cookFinish => 'Enjoy!';
-
-  @override
-  String get planAdd => 'Plan a meal';
-
-  @override
-  String planAdded(String name) {
-    return '“$name” planned';
+  String laundryStarted(String time) {
+    return 'Started — done around $time';
   }
 
   @override
-  String planFreeText(String name) {
-    return 'Add “$name”';
-  }
+  String get laundryProgramAdd => 'Add program';
 
   @override
-  String get planPickHint => 'Search recipe or e.g. “order pizza”';
+  String get laundryProgramMinutes => 'Duration in minutes';
 
   @override
-  String get planToday => 'Today';
+  String get progQuick => 'Quick wash';
 
   @override
-  String get planWeekToList => 'Shop this week’s ingredients';
+  String get progColors => 'Colors 40°';
 
   @override
-  String get planWeekSource => 'meal plan';
+  String get progWhites => 'Whites 60°';
 
   @override
-  String get planNothingToBuy => 'No recipes planned this week.';
+  String get progDelicate => 'Delicates';
 
   @override
-  String get shopAddHint => 'What’s missing? e.g. “2 l milk, eggs”';
+  String get progTowels => 'Towels & bedding';
 
   @override
-  String get shopVoiceTooltip => 'Add by voice';
+  String get progDryer => 'Dryer';
 
   @override
-  String shopAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items on the list',
-      one: '1 item on the list',
-      zero: 'Nothing added',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shopAddedNames(String name) {
-    return 'On the list: $name';
-  }
-
-  @override
-  String get shopAllStores => 'All';
-
-  @override
-  String get shopAmount => 'Amount';
-
-  @override
-  String get shopUnit => 'Unit';
-
-  @override
-  String get shopNote => 'Note';
-
-  @override
-  String get shopItemName => 'Item';
-
-  @override
-  String get shopAnyStore => 'Anywhere';
-
-  @override
-  String get shopWhere => 'Where to buy?';
-
-  @override
-  String shopUsuallyAt(String name) {
-    return 'Usually bought at $name';
-  }
-
-  @override
-  String get shopDepartment => 'Department';
-
-  @override
-  String get shopDepartmentHint =>
-      'Remembered for this item — on the other devices too.';
-
-  @override
-  String get shopStaple => 'Always keep in stock';
-
-  @override
-  String get shopStapleHint =>
-      'Suggested again when it hasn’t been bought for a while.';
-
-  @override
-  String shopDeleted(String name) {
-    return '“$name” deleted';
-  }
-
-  @override
-  String shopFor(String name) {
-    return 'for $name';
-  }
-
-  @override
-  String get shopManageStores => 'Stores & aisles';
-
-  @override
-  String get shopClearDone => 'Remove checked items';
-
-  @override
-  String shopCleared(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count checked items removed',
-      one: '1 checked item removed',
-      zero: 'Nothing to remove',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shopGoShopping => 'Go shopping';
-
-  @override
-  String shopGoShoppingAt(String name) {
-    return 'Shop at $name';
-  }
-
-  @override
-  String get shopWhichStore => 'Where are you shopping?';
-
-  @override
-  String get shopEmptyTitle => 'All stocked up!';
-
-  @override
-  String get shopEmptyMessage =>
-      'Type what’s missing above — or just say it: “milk, eggs and dish soap at Rewe”.';
-
-  @override
-  String get shopVoiceButton => 'Speak';
-
-  @override
-  String get shopVoiceTitle => 'What’s missing?';
-
-  @override
-  String get shopVoiceHint =>
-      'For example: “Two litres of milk, eggs and dish soap at Rewe”';
-
-  @override
-  String get shopOtherHint =>
-      'Tap ⋯ and pick a department — the app will remember.';
-
-  @override
-  String shopDoneSection(int count) {
-    return 'Checked ($count)';
-  }
-
-  @override
-  String get shopRestock => 'Needed again soon:';
-
-  @override
-  String shopNotFoundAt(String name) {
-    return 'Not available at $name';
-  }
-
-  @override
-  String get shopLastStore => 'last store';
-
-  @override
-  String storeModeTitle(String name) {
-    return 'At $name';
-  }
-
-  @override
-  String get storeModeDone => 'Done';
-
-  @override
-  String get storeModeAllDone => 'All in the cart!';
-
-  @override
-  String get storeModeNotFound => 'Not available';
-
-  @override
-  String storeModeCart(int count) {
-    return 'In the cart ($count)';
-  }
-
-  @override
-  String storeModeLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items are still open.',
-      one: '1 item is still open.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storeModeMoveTo(String name) {
-    return 'Save for $name';
-  }
-
-  @override
-  String get storeModeKeep => 'Keep on the list';
-
-  @override
-  String get storesAdd => 'Add store';
-
-  @override
-  String get storesAddHint => 'e.g. Lidl, Edeka, farmers market';
-
-  @override
-  String get storesIntro =>
-      'Long-press and drag to reorder. Tap a store for name, colour and aisles.';
-
-  @override
-  String storesOpen(int count) {
-    return '$count open';
-  }
-
-  @override
-  String storesDeleted(String name) {
-    return '$name deleted';
-  }
-
-  @override
-  String get storesAisles => 'Aisle order';
-
-  @override
-  String get storesAislesHint =>
-      'Learns automatically while you shop. You can also drag it yourself here.';
-
-  @override
-  String storesAislesOf(String name) {
-    return 'Aisles at $name';
-  }
-
-  @override
-  String get storesDepartments => 'Departments';
-
-  @override
-  String get storesDepartmentsHint =>
-      'Order of the “All” view. Add your own with +.';
-
-  @override
-  String get storesAddDepartment => 'Add department';
-
-  @override
-  String get voiceListening => 'Listening …';
-
-  @override
-  String get voiceStarting => 'One moment …';
-
-  @override
-  String get voiceUnavailable =>
-      'Speech recognition isn’t available on this device. Just type it:';
-
-  @override
-  String get voiceError => 'That didn’t work. Try again or type:';
-
-  @override
-  String get voiceTypeInstead => 'Milk, eggs, bread …';
-
-  @override
-  String get voiceRetry => 'Try again';
-
-  @override
-  String get voiceDone => 'Done';
-
-  @override
-  String get voiceNothing => 'I didn’t catch any items.';
-
-  @override
-  String get voiceNothingHeard =>
-      'Didn’t hear anything. Tap the microphone and speak.';
+  String get progCustom => 'Custom program';
 
   @override
   String todayMorning(String name) {
@@ -1211,9 +1073,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayMeal => 'On the menu today';
-
-  @override
   String get todayChores => 'Due today';
 
   @override
@@ -1221,20 +1080,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayNothingDue => 'Nothing urgent — enjoy your day.';
-
-  @override
-  String get todayShoppingEmpty => 'Shopping list is empty';
-
-  @override
-  String todayShoppingOpen(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items on the list',
-      one: '1 item on the list',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get reminderChannel => 'Household';
@@ -1254,14 +1099,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderWasteTitle => 'Bin collection tomorrow';
 
   @override
+  String get reminderLaundryWashed => 'Laundry is done – hang it up';
+
+  @override
+  String get reminderLaundryDry => 'Laundry is dry – put it away';
+
+  @override
   String get widgetOverdue => 'overdue';
 
   @override
-  String get widgetMealsTitle => 'Meal plan';
-
-  @override
-  String get widgetMealsEmpty => 'Nothing planned yet';
-
-  @override
   String get widgetTomorrow => 'Tomorrow';
+
+  @override
+  String get widgetLaundryWashingUntil => 'Washing until %s';
+
+  @override
+  String get widgetLaundryDryingUntil => 'Drying until %s';
 }

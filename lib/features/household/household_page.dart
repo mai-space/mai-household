@@ -3,15 +3,51 @@ import 'package:flutter/material.dart';
 import '../../app/services.dart';
 import '../../data/app_database.dart';
 import '../../data/data_context.dart';
+import '../../data/repositories/household_repository.dart';
+import '../../hub/hub_service.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
 import '../../widgets/common.dart';
-import '../shopping/shopping_data.dart';
-import '../shopping/stores_page.dart';
+import '../hub/hub_page.dart';
 import 'backup_section.dart';
 import 'share_pages.dart';
 
-/// Haushalt & Einstellungen: Personen, Geräte teilen, Erinnerungen.
+/// Familie & Einstellungen: Profile, Familienserver, Teilen im WLAN,
+/// Erinnerungen, Sicherung.
+/// Anzeigename der Profil-Art.
+String profileKindName(AppLocalizations l10n, String kind) => switch (kind) {
+  'child' => l10n.profileChild,
+  'pet' => l10n.profilePet,
+  _ => l10n.profileAdult,
+};
+
+/// Erwachsene, Kind oder Haustier wählen.
+Future<String?> pickProfileKind(BuildContext context, String current) {
+  final l10n = context.l10n;
+  return showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (kind, icon) in const [
+            ('adult', Icons.person_outline),
+            ('child', Icons.child_care_outlined),
+            ('pet', Icons.pets_outlined),
+          ])
+            ListTile(
+              leading: Icon(icon),
+              title: Text(profileKindName(l10n, kind)),
+              trailing: kind == current ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, kind),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 class HouseholdPage extends StatefulWidget {
   const HouseholdPage({super.key});
 
@@ -68,6 +104,12 @@ class _HouseholdPageState extends State<HouseholdPage> {
               title: Text(l10n.commonRename),
               onTap: () => Navigator.pop(context, 'rename'),
             ),
+            ListTile(
+              leading: const Icon(Icons.badge_outlined),
+              title: Text(l10n.profileKind),
+              subtitle: Text(profileKindName(l10n, m.kind)),
+              onTap: () => Navigator.pop(context, 'kind'),
+            ),
             SwitchListTile(
               secondary: const Icon(Icons.beach_access_outlined),
               title: Text(l10n.memberPaused),
@@ -102,12 +144,20 @@ class _HouseholdPageState extends State<HouseholdPage> {
             await repo.update(m.id, name: name);
           }
         }
+      case 'kind':
+        final kind = await pickProfileKind(context, m.kind);
+        if (kind != null) await repo.update(m.id, kind: kind);
       case 'pause':
         await repo.update(m.id, paused: true);
       case 'resume':
         await repo.update(m.id, paused: false);
       case 'remove':
-        await repo.update(m.id, deleted: true);
+        // Profile mit eigenem Konto gehören allen Apps — hier nur ausblenden.
+        if (m.userId != null) {
+          await repo.setActive(m.id, false);
+        } else {
+          await repo.update(m.id, deleted: true);
+        }
     }
   }
 
@@ -121,7 +171,9 @@ class _HouseholdPageState extends State<HouseholdPage> {
       confirm: l10n.commonAdd,
       cancel: l10n.commonCancel,
     );
-    if (name != null && name.isNotEmpty) await repo.add(name);
+    if (name == null || name.isEmpty || !mounted) return;
+    final kind = await pickProfileKind(context, 'adult');
+    await repo.add(name, kind: kind ?? 'adult');
   }
 
   Future<void> _pickTime(String key, int current) async {
@@ -164,7 +216,12 @@ class _HouseholdPageState extends State<HouseholdPage> {
                             ? l10n.memberMe(m.name)
                             : m.name,
                       ),
-                      subtitle: m.paused ? Text(l10n.memberPaused) : null,
+                      subtitle: Text(
+                        [
+                          profileKindName(l10n, m.kind),
+                          if (m.paused) l10n.memberPaused,
+                        ].join(' · '),
+                      ),
                       onTap: () => _editMember(m),
                     ),
                   ListTile(
@@ -176,6 +233,25 @@ class _HouseholdPageState extends State<HouseholdPage> {
                 ],
               );
             },
+          ),
+          SectionHeader(l10n.hubTitle, icon: Icons.cloud_outlined),
+          ValueListenableBuilder<HubStatus>(
+            valueListenable: services.hub.status,
+            builder: (context, h, _) => ListTile(
+              leading: Icon(
+                h.connected ? Icons.cloud_done_outlined : Icons.cloud_outlined,
+              ),
+              title: Text(
+                h.connected
+                    ? (h.familyName ?? l10n.hubConnectedTo(h.server ?? ''))
+                    : l10n.hubConnect,
+              ),
+              subtitle: Text(h.connected ? hubStatusText(context, h) : l10n.hubIntroShort),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const HubPage()),
+              ),
+            ),
           ),
           SectionHeader(l10n.householdSharing, icon: Icons.wifi),
           Padding(
@@ -297,18 +373,6 @@ class _HouseholdPageState extends State<HouseholdPage> {
               onTap: () => _pickTime(SettingKeys.wasteMinutes, _waste),
             ),
           ],
-          SectionHeader(l10n.tabShopping, icon: Icons.storefront_outlined),
-          ListTile(
-            leading: const Icon(Icons.store_outlined),
-            title: Text(l10n.shopManageStores),
-            onTap: () async {
-              final data = ShoppingData(services.shopping);
-              await Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => StoresPage(data: data)),
-              );
-              data.dispose();
-            },
-          ),
           SectionHeader(l10n.backupTitle, icon: Icons.backup_outlined),
           BackupSection(onRestored: _load),
           SectionHeader(l10n.householdAbout, icon: Icons.info_outline),

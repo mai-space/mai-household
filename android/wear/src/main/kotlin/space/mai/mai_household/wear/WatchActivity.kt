@@ -85,7 +85,7 @@ class WatchActivity : Activity() {
         val model = WatchStore.model(this, section)
         val title = when {
             model == null -> getString(titleRes(section))
-            model.open > 0 && section != Section.MEALS -> model.title + " · " + model.open
+            model.open > 0 -> model.title + " · " + model.open
             else -> model.title
         }
         list.addView(text(title, 16f, PRIMARY, bold = true, center = true))
@@ -99,17 +99,16 @@ class WatchActivity : Activity() {
             return
         }
         for (row in model.rows) {
-            list.addView(if (section == Section.MEALS) mealRow(row) else checkRow(row))
+            list.addView(if (section == Section.LAUNDRY) infoRow(row) else checkRow(row))
         }
     }
 
     private fun titleRes(section: Section) = when (section) {
         Section.CHORES -> R.string.tile_chores
-        Section.SHOPPING -> R.string.tile_shopping
-        Section.MEALS -> R.string.tile_meals
+        Section.LAUNDRY -> R.string.tile_laundry
     }
 
-    /** Drei Symbole: Aufgaben, Einkauf, Essen. */
+    /** Zwei Symbole: Aufgaben, Wäsche. */
     private fun tabs(): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -117,8 +116,7 @@ class WatchActivity : Activity() {
         }
         for ((target, icon) in listOf(
             Section.CHORES to R.drawable.ic_chores,
-            Section.SHOPPING to R.drawable.ic_shopping,
-            Section.MEALS to R.drawable.ic_meals,
+            Section.LAUNDRY to R.drawable.ic_laundry,
         )) {
             row.addView(
                 ImageView(this).apply {
@@ -170,7 +168,7 @@ class WatchActivity : Activity() {
         return item
     }
 
-    private fun mealRow(row: Row): View {
+    private fun infoRow(row: Row): View {
         val item = chip(CHIP)
         item.orientation = LinearLayout.VERTICAL
         item.addView(text(row.subtitle ?: "", 12f, PRIMARY, maxLines = 1))

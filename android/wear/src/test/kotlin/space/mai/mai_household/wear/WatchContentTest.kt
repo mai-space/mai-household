@@ -18,10 +18,10 @@ class WatchContentTest {
           "v": 1,
           "labels": {
             "chores": "Aufgaben heute", "choresEmpty": "Nichts fällig",
-            "overdue": "Überfällig", "shopping": "Einkauf",
-            "shoppingEmpty": "Alles da", "notFound": "Nicht gefunden",
-            "meals": "Essen", "mealsEmpty": "Nichts geplant",
-            "today": "Heute", "tomorrow": "Morgen",
+            "overdue": "Überfällig",
+            "laundry": "Wäsche", "laundryEmpty": "Keine Wäsche unterwegs",
+            "laundryReadyToHang": "Aufhängen", "laundryReadyToPutAway": "Wegräumen",
+            "laundryWashingUntil": "Wäscht bis %s", "laundryDryingUntil": "Trocknet bis %s",
             "wasteToday": "Heute Müll", "wasteTomorrow": "Morgen Müll",
             "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
             "neu": "unbekannt"
@@ -31,16 +31,10 @@ class WatchContentTest {
             {"id": "c2", "name": "Pflanzen gießen", "due": "2026-10-12", "area": null, "assignee": null, "mine": true, "minutes": 5},
             {"id": "c3", "name": "Fenster putzen", "due": "2026-10-14", "area": null, "assignee": null, "mine": true, "minutes": 30}
           ],
-          "shopping": [
-            {"id": "s1", "name": "Milch", "detail": "2 l", "department": "Kühlregal", "notFound": false},
-            {"id": "s2", "name": "Brot", "detail": null, "department": null, "notFound": true}
-          ],
-          "shoppingCount": 7,
-          "meals": [
-            {"day": "2026-10-11", "title": "Gestern", "recipeId": null, "servings": null},
-            {"day": "2026-10-12", "title": "Lasagne", "recipeId": "r1", "servings": 4},
-            {"day": "2026-10-13", "title": "Tomatensuppe", "recipeId": null, "servings": null},
-            {"day": "2026-10-15", "title": "Pizza", "recipeId": null, "servings": null}
+          "laundry": [
+            {"id": "l1", "label": "Buntwäsche", "stage": "washing", "endsAt": 2000, "assignee": "Sam", "mine": false},
+            {"id": "l2", "label": "Handtücher", "stage": "drying", "endsAt": 500, "assignee": null, "mine": true},
+            {"id": "l3", "label": "Fertig", "stage": "done", "endsAt": 100, "assignee": null, "mine": true}
           ],
           "waste": [{"day": "2026-10-13", "name": "Papier", "color": 1}]
         }
@@ -76,26 +70,29 @@ class WatchContentTest {
     }
 
     @Test
-    fun shoppingCountsBeyondTheList() {
-        val m = WatchContent.build(snapshot, Section.SHOPPING, today) { _, id -> id == "s1" }
-        assertEquals(6, m.open)
-        assertEquals("Nicht gefunden", m.rows[1].subtitle)
-        assertEquals("Brot", m.line)
-    }
-
-    @Test
-    fun mealsFromTodayWithDayLabels() {
-        val m = WatchContent.build(snapshot, Section.MEALS, today, none)
-        assertEquals(listOf("Lasagne", "Tomatensuppe", "Pizza"), m.rows.map { it.title })
-        assertEquals(listOf("Heute", "Morgen", "Do"), m.rows.map { it.subtitle })
+    fun laundryShowsWhatIsDueFirst() {
+        val m = WatchContent.build(snapshot, Section.LAUNDRY, today, none, now = 1000)
+        // Trocken (wegräumen) vor noch laufender Wäsche; Weggeräumtes fehlt.
+        assertEquals(listOf("l2", "l1"), m.rows.map { it.id })
+        assertEquals("Wegräumen", m.rows[0].subtitle)
+        assertTrue(m.rows[1].subtitle!!.startsWith("Wäscht bis "))
+        assertTrue(m.rows[1].subtitle!!.endsWith(" · Sam"))
         assertEquals(1, m.open)
-        assertEquals("Lasagne", m.line)
+        assertEquals("Handtücher · Wegräumen", m.line)
         assertFalse(m.rows.any { it.checked })
     }
 
     @Test
+    fun laundryFinishesWithoutNewSnapshot() {
+        val m = WatchContent.build(snapshot, Section.LAUNDRY, today, none, now = 3000)
+        assertEquals(listOf("l1", "l2"), m.rows.map { it.id })
+        assertEquals("Aufhängen · Sam", m.rows[0].subtitle)
+        assertEquals(2, m.open)
+    }
+
+    @Test
     fun emptySnapshotIsTolerated() {
-        val m = WatchContent.build(JSONObject("{}"), Section.SHOPPING, today, none)
+        val m = WatchContent.build(JSONObject("{}"), Section.LAUNDRY, today, none)
         assertTrue(m.rows.isEmpty())
         assertEquals(0, m.open)
     }
@@ -103,7 +100,7 @@ class WatchContentTest {
     @Test
     fun keysCoverCheckableRows() {
         assertEquals(
-            setOf("chore|c1", "chore|c2", "chore|c3", "shop|s1", "shop|s2"),
+            setOf("chore|c1", "chore|c2", "chore|c3"),
             WatchContent.keys(snapshot),
         )
     }
@@ -114,24 +111,24 @@ class OutboxTest {
 
     @Test
     fun roundTripAndLatestWins() {
-        var list = Outbox.put(emptyList(), WatchAction(KIND_SHOP, "s1", true, now))
+        var list = Outbox.put(emptyList(), WatchAction(KIND_CHORE, "s1", true, now))
         list = Outbox.put(list, WatchAction(KIND_CHORE, "c1", true, now + 1))
-        list = Outbox.put(list, WatchAction(KIND_SHOP, "s1", false, now + 2))
+        list = Outbox.put(list, WatchAction(KIND_CHORE, "s1", false, now + 2))
         val parsed = Outbox.parse(Outbox.encode(list))
         assertEquals(2, parsed.size)
-        assertEquals(WatchAction(KIND_SHOP, "s1", false, now + 2), parsed.last())
+        assertEquals(WatchAction(KIND_CHORE, "s1", false, now + 2), parsed.last())
     }
 
     @Test
     fun pruneDropsAckedGoneAndExpired() {
         val list = listOf(
-            WatchAction(KIND_SHOP, "acked", true, now),
-            WatchAction(KIND_SHOP, "newer", true, now + 5),
-            WatchAction(KIND_SHOP, "gone", true, now),
-            WatchAction(KIND_SHOP, "old", true, now - Outbox.MAX_AGE_MS - 1),
+            WatchAction(KIND_CHORE, "acked", true, now),
+            WatchAction(KIND_CHORE, "newer", true, now + 5),
+            WatchAction(KIND_CHORE, "gone", true, now),
+            WatchAction(KIND_CHORE, "old", true, now - Outbox.MAX_AGE_MS - 1),
         )
-        val acks = Outbox.parseAcks("""{"shop|acked": $now, "shop|newer": $now}""")
-        val present = setOf("shop|acked", "shop|newer", "shop|old")
+        val acks = Outbox.parseAcks("""{"chore|acked": $now, "chore|newer": $now}""")
+        val present = setOf("chore|acked", "chore|newer", "chore|old")
         val left = Outbox.prune(list, acks, present, now + 10)
         assertEquals(listOf("newer"), left.map { it.id })
     }
@@ -145,7 +142,7 @@ class OutboxTest {
     @Test
     fun brokenJsonIsIgnored() {
         assertTrue(Outbox.parse("kaputt").isEmpty())
-        assertTrue(Outbox.parse("""[{"kind":"shop"}, 3]""").isEmpty())
+        assertTrue(Outbox.parse("""[{"kind":"chore"}, 3]""").isEmpty())
         assertTrue(Outbox.parseAcks("[]").isEmpty())
     }
 }

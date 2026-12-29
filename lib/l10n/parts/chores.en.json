@@ -61,5 +61,10 @@
   "wasteTomorrow": "Put out for tomorrow morning",
   "wasteNobody": "Whoever has time",
   "wasteAssign": "{name} puts it out",
-  "wasteDeleteFuture": "Delete all future dates"
+  "wasteDeleteFuture": "Delete all future dates",
+  "fairSplit": "Split fairly",
+  "fairSplitAi": "Suggest with AI",
+  "fairSplitNothing": "No recurring chores to split.",
+  "fairSplitApplied": "Assignments applied",
+  "fairSplitApply": "Apply"
 }

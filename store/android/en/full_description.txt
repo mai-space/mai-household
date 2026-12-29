@@ -1,43 +1,43 @@
-Haushalt brings shopping, chores and cooking together in one app – for couples, families and flatshares. No account, no cloud, no ads.
-
-SHOPPING
-• One shared shopping list for everyone in the household
-• Items are sorted into the right aisle automatically (fruit & veg, dairy, drinks …) – and the app remembers when you move something
-• Stores such as Aldi, HIT, Rewe and Netto, or your own, as filters: “oat milk only at Rewe”
-• Store mode: shows only what that store has, in the order you walk through it – the order learns from what you tick off
-• Voice input: “Two litres of milk, eggs and washing-up liquid at Rewe” becomes three entries with amount and store
+Household takes care of everyday chores – for couples, families and flatshares. Local first, no account required, no ads.
 
 CHORES
-• Vacuuming, cleaning the bathroom, changing the bedding … “every 7 days after it was last done”, fixed weekdays or one-off
+• Vacuuming, cleaning the bathroom, bed linen … "every 7 days after it was last done", fixed weekdays or once
 • Freshness bars instead of red overdue counters
-• Assign chores to someone or take turns
-• “Who did what” shows fairly how the work is shared
-• Bin calendar for general waste, organic, paper, packaging and glass – also importable from an .ics calendar file, with a reminder the evening before
+• Assign chores or rotate them, filter by person
+• "Who did what" shows fairly how the work is shared
+• Share fairly: a suggestion for who takes what – children count half
 
-KITCHEN
-• Recipe book with collections, favourites, tips and family stories
-• Paste a whole recipe as text – ingredients and steps are recognised
-• Scale servings, cooking mode with step-by-step view and timers
-• Meal plan: what’s for dinner when? Put the week’s ingredients on the shopping list with one tap
+LAUNDRY
+• Start a load with a programme – the app reminds you when it is done
+• Hang up or tumble dry, then put away – with the person in charge
 
-TODAY
-At a glance: chores due today, bins for tomorrow, today’s meal and the state of the shopping list.
+BINS
+• Bin calendar for residual, organic, paper, recycling and glass – also from a .ics calendar file, with a reminder the evening before
+
+PROFILES
+Everyone gets a profile – adults, children, even pets. The Mai apps share profiles with each other.
 
 WIDGETS & WATCH
-• Home screen widgets for chores, shopping list and meal plan – freely resizable, tick off directly
-• Wear OS watch: tiles, complications and a small list to tick off on your wrist
+• Home screen widgets for chores and laundry – freely resizable, check off chores directly
+• Wear OS: tiles, complications and a small list on your wrist
 
-SHARED – WITHOUT A CLOUD
-Sharing works with a QR code: scan once, then devices on the same Wi-Fi sync directly and encrypted (AES-256-GCM) while the app is open. There is no server and no account – your lists stay with you. People without their own phone, such as children, can be added to the household too.
+TOGETHER – YOUR WAY
+• On the same Wi-Fi via QR code, without any server
+• Or via your own family server (Mai Hub, self-hosted): end-to-end encrypted with keys that only live on your devices – the server never sees content
+
+AI – ONLY IF YOU WANT
+With a family server you can ask an AI for a sharing suggestion. Off by default; only short codes are sent instead of names. Everything works without AI.
 
 BACKUP
-Create a password-encrypted backup file and restore it on a new phone – the household reconnects without a new QR code.
+Create a password-encrypted backup file and restore it on a new phone. The family server sign-in is never part of a backup.
 
 PRIVACY
-• All data stays on your device and the devices you share with
-• The database on your device is encrypted
-• No sign-up, no ads, no analytics
-• Microphone only when you tap for voice input, camera only for scanning the QR code
-• Reminders are sparing: one daily summary and the bins the evening before – nothing else
+• All data stays on your devices or encrypted on your server
+• The database on the device is encrypted
+• No ads, no analytics
+• Camera only to scan the QR code
+• Few reminders: daily summary, laundry done and bins the evening before
 
-The app speaks German and English, following your system language.
+Recipes, meal plans and shopping lists live in the "Meal Prep" app.
+
+The app speaks German and English, following the system language.

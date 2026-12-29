@@ -6,28 +6,24 @@ import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
 import space.mai.mai_household.R
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
-/** Die drei Homescreen-Widgets. */
+/** Die Homescreen-Widgets. */
 enum class WidgetKind(val icon: Int, val label: Int, val openLink: String) {
     CHORES(R.drawable.ic_widget_chores, R.string.widget_chores_label, WidgetLinks.CHORES),
-    SHOPPING(R.drawable.ic_widget_shopping, R.string.widget_shopping_label, WidgetLinks.SHOPPING),
-    MEALS(R.drawable.ic_widget_meals, R.string.widget_meals_label, WidgetLinks.KITCHEN),
+    LAUNDRY(R.drawable.ic_widget_laundry, R.string.widget_laundry_label, WidgetLinks.LAUNDRY),
 }
 
 /** Ziele in der App (ausgewertet in `lib/home_widgets/home_widgets.dart`). */
 object WidgetLinks {
     const val SCHEME = "maihh-widget"
     const val CHORES = "$SCHEME://open/chores"
-    const val SHOPPING = "$SCHEME://open/shopping"
-    const val SHOPPING_ADD = "$SCHEME://open/shopping/add"
-    const val SHOPPING_VOICE = "$SCHEME://open/shopping/voice"
-    const val KITCHEN = "$SCHEME://open/kitchen"
-
-    fun recipe(id: String, servings: Int?): String {
-        val base = "$SCHEME://open/recipe/" + Uri.encode(id)
-        return if (servings == null) base else "$base?servings=$servings"
-    }
+    const val LAUNDRY = "$SCHEME://open/laundry"
+    const val WASTE = "$SCHEME://open/waste"
 }
 
 /** Eine Listenzeile. [toggleId] gesetzt = abhakbar, sonst [link] öffnen. */
@@ -82,8 +78,7 @@ object WidgetContent {
         val labels = snapshot.optJSONObject("labels") ?: JSONObject()
         return when (kind) {
             WidgetKind.CHORES -> chores(context, snapshot, labels, today)
-            WidgetKind.SHOPPING -> shopping(context, snapshot, labels)
-            WidgetKind.MEALS -> meals(snapshot, labels, today)
+            WidgetKind.LAUNDRY -> laundry(snapshot, labels, System.currentTimeMillis())
         }
     }
 
@@ -161,110 +156,54 @@ object WidgetContent {
         return null
     }
 
-    private fun shopping(context: Context, snapshot: JSONObject, labels: JSONObject): WidgetModel {
-        val checked = WidgetStore.pendingIds(context, WidgetStore.KIND_SHOP)
-        val rows = ArrayList<WidgetRow>()
-        for (i in objects(snapshot.optJSONArray("shopping"))) {
-            val id = i.optString("id")
-            if (id.isEmpty()) continue
-            val subtitle = listOfNotNull(
-                if (i.optBoolean("notFound")) labels.optString("notFound") else null,
-                i.text("detail"),
-            ).filter { it.isNotEmpty() }.joinToString(" · ")
-            rows.add(
-                WidgetRow(
-                    key = "shop:$id",
-                    title = i.optString("name"),
-                    subtitle = subtitle.ifEmpty { null },
-                    meta = i.text("department"),
-                    checked = id in checked,
-                    toggleId = id,
-                    link = null,
-                ),
-            )
-        }
-        val total = snapshot.optInt("shoppingCount", rows.size)
-        val open = (total - rows.count { it.checked }).coerceAtLeast(0)
-        val names = rows.filter { !it.checked }.take(5).joinToString(", ") { it.title }
-        return WidgetModel(
-            title = labels.optString("shopping"),
-            count = open.takeIf { it > 0 },
-            banner = null,
-            rows = rows,
-            empty = labels.optString("shoppingEmpty"),
-            line = names.ifEmpty { labels.optString("shoppingEmpty") },
-            firstOpen = rows.firstOrNull { !it.checked },
-            stripLink = WidgetLinks.SHOPPING,
-        )
-    }
-
-    private fun meals(snapshot: JSONObject, labels: JSONObject, today: LocalDate): WidgetModel {
-        val todayKey = today.toString()
-        val tomorrowKey = today.plusDays(1).toString()
-        val weekdays = labels.optJSONArray("weekdays")
-        val rows = ArrayList<WidgetRow>()
-        val todayMeals = ArrayList<JSONObject>()
-        val tomorrowMeals = ArrayList<JSONObject>()
-        for (m in objects(snapshot.optJSONArray("meals"))) {
-            val day = m.optString("day")
-            if (day < todayKey) continue
-            val dayLabel = when (day) {
-                todayKey -> labels.optString("today")
-                tomorrowKey -> labels.optString("tomorrow")
-                else -> weekdayOf(day, weekdays) ?: day
+    /**
+     * Laufende Waschgänge. Der Zustand ergibt sich wie in der App aus Stufe
+     * und `endsAt` (`lib/domain/laundry/laundry.dart`), damit „fertig“ auch
+     * ohne laufende App stimmt.
+     */
+    private fun laundry(snapshot: JSONObject, labels: JSONObject, now: Long): WidgetModel {
+        val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        val rows = ArrayList<Pair<Int, WidgetRow>>()
+        for (l in objects(snapshot.optJSONArray("laundry"))) {
+            val id = l.optString("id")
+            val stage = l.optString("stage")
+            if (id.isEmpty() || stage == "done") continue
+            val endsAt = l.optLong("endsAt")
+            val over = now >= endsAt
+            val until = Instant.ofEpochMilli(endsAt).atZone(ZoneId.systemDefault()).format(time)
+            // Rang wie in der App: erst was jetzt zu tun ist, dann Laufendes.
+            val (rank, meta) = when {
+                stage == "washing" && over -> 0 to labels.optString("laundryReadyToHang")
+                stage == "washing" -> 2 to labels.optString("laundryWashingUntil").replace("%s", until)
+                over -> 1 to labels.optString("laundryReadyToPutAway")
+                else -> 3 to labels.optString("laundryDryingUntil").replace("%s", until)
             }
-            if (day == todayKey) todayMeals.add(m)
-            if (day == tomorrowKey) tomorrowMeals.add(m)
-            val recipeId = m.text("recipeId")
+            val who = if (l.optBoolean("mine")) null else l.text("assignee")
             rows.add(
-                WidgetRow(
-                    key = "meal:$day:" + m.optString("title") + ":" + rows.size,
-                    title = m.optString("title"),
-                    subtitle = null,
-                    meta = dayLabel,
+                rank to WidgetRow(
+                    key = "laundry:$id",
+                    title = l.optString("label"),
+                    subtitle = who,
+                    meta = meta,
                     checked = false,
                     toggleId = null,
-                    link = mealLink(m),
-                    showChevron = recipeId != null,
+                    link = WidgetLinks.LAUNDRY,
                 ),
             )
         }
-        val line = when {
-            todayMeals.isNotEmpty() -> todayMeals.joinToString(" · ") { it.optString("title") }
-            tomorrowMeals.isNotEmpty() ->
-                labels.optString("tomorrow") + ": " +
-                    tomorrowMeals.joinToString(" · ") { it.optString("title") }
-            else -> labels.optString("mealsEmpty")
-        }
-        val stripTitle = if (todayMeals.isNotEmpty()) labels.optString("today") else labels.optString("meals")
+        val sorted = rows.sortedBy { it.first }.map { it.second }
+        val due = rows.count { it.first <= 1 }
+        val first = sorted.firstOrNull()
         return WidgetModel(
-            title = labels.optString("meals"),
-            count = null,
+            title = labels.optString("laundry"),
+            count = due.takeIf { it > 0 },
             banner = null,
-            rows = rows,
-            empty = labels.optString("mealsEmpty"),
-            line = line,
+            rows = sorted,
+            empty = labels.optString("laundryEmpty"),
+            line = first?.let { it.title + " · " + it.meta } ?: labels.optString("laundryEmpty"),
             firstOpen = null,
-            stripLink = (todayMeals.firstOrNull() ?: tomorrowMeals.firstOrNull())
-                ?.let { mealLink(it) } ?: WidgetLinks.KITCHEN,
-            stripTitle = stripTitle,
+            stripLink = WidgetLinks.LAUNDRY,
         )
-    }
-
-    private fun mealLink(m: JSONObject): String {
-        val recipeId = m.text("recipeId") ?: return WidgetLinks.KITCHEN
-        val servings = if (m.isNull("servings")) null else m.optInt("servings")
-        return WidgetLinks.recipe(recipeId, servings)
-    }
-
-    /** Wochentag (Mo = 0) in der App-Sprache. */
-    private fun weekdayOf(day: String, weekdays: JSONArray?): String? {
-        if (weekdays == null || weekdays.length() < 7) return null
-        return try {
-            weekdays.optString(LocalDate.parse(day).dayOfWeek.value - 1)
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private fun objects(array: JSONArray?): List<JSONObject> {

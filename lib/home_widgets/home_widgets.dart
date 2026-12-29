@@ -11,15 +11,13 @@ import 'widget_snapshot.dart';
 
 /// Ziel eines Tipps auf ein Widget (`maihh-widget://open/<ziel>[/<aktion>]`).
 class WidgetLink {
-  const WidgetLink({required this.tab, this.action, this.recipeId, this.servings});
+  const WidgetLink({required this.tab, this.action});
 
-  /// Reiter der App: 0 Heute, 1 Einkauf, 2 Aufgaben, 3 Küche.
+  /// Reiter der App: 0 Heute, 1 Aufgaben, 2 Wäsche, 3 Müll.
   final int tab;
 
-  /// `add` (Eingabe öffnen) oder `voice` (Spracheingabe) im Einkauf.
+  /// `start` (Waschgang starten) bei der Wäsche.
   final String? action;
-  final String? recipeId;
-  final int? servings;
 
   static WidgetLink? parse(String? link) {
     if (link == null) return null;
@@ -28,22 +26,17 @@ class WidgetLink {
     final path = uri.pathSegments;
     if (path.isEmpty) return null;
     final action = path.length > 1 ? path[1] : null;
+    // Links älterer Widgets (Einkauf, Küche) öffnen „Heute“.
     return switch (path.first) {
-      'today' => const WidgetLink(tab: 0),
-      'shopping' => WidgetLink(tab: 1, action: action),
-      'chores' => const WidgetLink(tab: 2),
-      'kitchen' => const WidgetLink(tab: 3),
-      'recipe' when action != null => WidgetLink(
-        tab: 3,
-        recipeId: action,
-        servings: int.tryParse(uri.queryParameters['servings'] ?? ''),
-      ),
-      _ => null,
+      'chores' => const WidgetLink(tab: 1),
+      'laundry' => WidgetLink(tab: 2, action: action),
+      'waste' => const WidgetLink(tab: 3),
+      _ => const WidgetLink(tab: 0),
     };
   }
 }
 
-/// Brücke zu den Android-Homescreen-Widgets (Aufgaben, Einkauf, Essen).
+/// Brücke zu den Android-Homescreen-Widgets (Aufgaben, Wäsche).
 ///
 /// * Nach jeder Änderung an der Datenbank (auch durch Sync) wird ein neuer
 ///   Stand an die native Seite übergeben.

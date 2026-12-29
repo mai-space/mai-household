@@ -1,9 +1,10 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mai_household/data/app_database.dart';
 import 'package:mai_household/data/data_context.dart';
-import 'package:mai_household/data/repositories/shopping_repository.dart';
-import 'package:mai_household/domain/shopping/departments.dart';
-import 'package:mai_household/domain/shopping/store_order.dart';
-import 'package:mai_household/domain/shopping/voice_parser.dart';
+import 'package:mai_household/data/repositories/chore_repository.dart';
+import 'package:mai_household/data/repositories/household_repository.dart';
+import 'package:mai_household/domain/chores/templates.dart';
 import 'package:mai_household/sync/invite.dart';
 import 'package:mai_household/sync/sync_crypto.dart';
 import 'package:mai_household/sync/sync_engine.dart';
@@ -20,17 +21,16 @@ void main() {
   test('zwei Geräte laufen zusammen, ohne Doppelte', () async {
     final a = await testContext(name: 'Lena');
     final b = await testContext(name: 'Tom');
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Milch')]);
-    await ShoppingRepository(b).addItems([const ParsedItem(name: 'Brot')]);
+    await addChore(a, 'Staubsaugen');
+    await addChore(b, 'Bad putzen');
 
     await exchange(a, b);
 
     for (final ctx in [a, b]) {
-      final items = await ShoppingRepository(ctx).openItems();
-      expect(items.map((i) => i.name).toSet(), {'Milch', 'Brot'});
-      final deps = await ctx.db.select(ctx.db.departments).get();
-      expect(deps, hasLength(BuiltinDepartment.values.length));
-      final members = await ctx.db.select(ctx.db.members).get();
+      expect(await choreNames(ctx), {'Staubsaugen', 'Bad putzen'});
+      final areas = await ctx.db.select(ctx.db.areas).get();
+      expect(areas, hasLength(BuiltinArea.values.length));
+      final members = await HouseholdRepository(ctx).members();
       expect(members.map((m) => m.name).toSet(), {'Lena', 'Tom'});
     }
   });
@@ -38,42 +38,39 @@ void main() {
   test('spätere Änderung gewinnt, Löschungen kommen an', () async {
     final a = await testContext();
     final b = await testContext();
-    final repoA = ShoppingRepository(a);
-    final repoB = ShoppingRepository(b);
-    await repoA.addItems([const ParsedItem(name: 'Eier')]);
+    final repoA = ChoreRepository(a);
+    final repoB = ChoreRepository(b);
+    final id = await addChore(a, 'Müll');
     await exchange(a, b);
 
-    final onB = (await repoB.openItems()).single;
-    await repoB.setStatus(onB, ItemStatus.done, storeId: 'store-aldi');
+    await repoB.updateChore(id, const ChoresCompanion(name: Value('Müll raus')));
     await exchange(a, b);
-    expect(await repoA.openItems(), isEmpty);
+    expect(await choreNames(a), {'Müll raus'});
 
-    // Erneut aufmachen auf A (später) gewinnt gegen den Stand von B.
-    final doneOnA = (await (a.db.select(a.db.shoppingItems)).get()).single;
-    await repoA.setStatus(doneOnA, ItemStatus.open);
+    await repoA.updateChore(id, const ChoresCompanion(name: Value('Gelber Sack')));
     await exchange(a, b);
-    expect((await repoB.openItems()).single.name, 'Eier');
+    expect(await choreNames(b), {'Gelber Sack'});
 
-    await repoB.delete((await repoB.openItems()).single);
+    await repoB.deleteChore(id);
     await exchange(a, b);
-    expect(await repoA.openItems(), isEmpty);
+    expect(await choreNames(a), isEmpty);
   });
 
   test('übernommene Zeilen werden an Dritte weitergereicht', () async {
     final a = await testContext();
     final b = await testContext();
     final c = await testContext();
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Käse')]);
+    await addChore(a, 'Fenster');
     await exchange(a, b);
-    // C kennt nur B; fragt ab B's Stand vor A's Zeilen.
+    // C kennt nur B.
     await SyncEngine(c).import(await SyncEngine(b).exportSince(0));
-    expect((await ShoppingRepository(c).openItems()).single.name, 'Käse');
+    expect(await choreNames(c), contains('Fenster'));
   });
 
   test('Import ist idempotent (keine Endlosschleife)', () async {
     final a = await testContext();
     final b = await testContext();
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Salz')]);
+    await addChore(a, 'Blumen');
     await exchange(a, b);
     final seq = b.currentSeq;
     final again = await SyncEngine(b).import(await SyncEngine(a).exportSince(0));
@@ -81,50 +78,20 @@ void main() {
     expect(b.currentSeq, seq);
   });
 
-  test('Abteilung umsortieren wird gelernt und geteilt', () async {
+  test('Stand beim Familienserver wandert nicht per WLAN', () async {
     final a = await testContext();
     final b = await testContext();
-    final repoA = ShoppingRepository(a);
-    await repoA.addItems([const ParsedItem(name: 'Hafermilch')]);
-    final item = (await repoA.openItems()).single;
-    expect(item.departmentId, BuiltinDepartment.dairy.id);
-    await repoA.moveToDepartment(item, BuiltinDepartment.drinks.id);
-    await exchange(a, b);
-    await ShoppingRepository(
-      b,
-    ).addItems([const ParsedItem(name: 'hafermilch')]);
-    // Steht schon offen → zusammengeführt statt doppelt.
-    final onB = await ShoppingRepository(b).openItems();
-    expect(onB, hasLength(1));
-    expect(await ShoppingRepository(b).classify('Hafermilch'),
-        BuiltinDepartment.drinks.id);
-  });
-
-  test('Gleiche Artikel werden zusammengeführt, Undo stellt her', () async {
-    final ctx = await testContext();
-    final repo = ShoppingRepository(ctx);
-    await repo.addItems([const ParsedItem(name: 'Milch', amount: 1, unit: 'l')]);
-    final r = await repo.addItems([
-      const ParsedItem(name: 'milch', amount: 2, unit: 'l'),
-      const ParsedItem(name: 'Butter'),
-    ]);
-    var items = await repo.openItems();
-    expect(items, hasLength(2));
-    expect(items.firstWhere((i) => i.name == 'Milch').amount, 3);
-    await repo.undoAdd(r);
-    items = await repo.openItems();
-    expect(items.single.amount, 1);
-  });
-
-  test('Gang-Reihenfolge lernt über zwei, drei Einkäufe', () {
-    List<String> order(Map<String, double> m) =>
-        m.keys.toList()..sort((x, y) => m[x]!.compareTo(m[y]!));
-    var positions = {'a': 0.0, 'b': 1.0, 'c': 2.0, 'd': 3.0};
-    positions = StoreOrderLearner.learn(positions, ['c', 'a', 'b']);
-    // Nach einem Einkauf: c schon vor b, aber noch nicht ganz vorn.
-    expect(order(positions), ['a', 'c', 'b', 'd']);
-    positions = StoreOrderLearner.learn(positions, ['c', 'a', 'b']);
-    expect(order(positions), ['c', 'a', 'b', 'd']);
+    final id = await addChore(a, 'Wäsche');
+    await a.db.customStatement(
+      "UPDATE chores SET hub_rev = 42, hub_dirty = 0, hub_node = 'dev_a'",
+    );
+    final batch = await SyncEngine(a).exportSince(0);
+    expect(batch['chores']!.single.keys.where((k) => k.startsWith('hub_')), isEmpty);
+    await SyncEngine(b).import(batch);
+    final row = await (b.db.select(b.db.chores)..where((t) => t.id.equals(id)))
+        .getSingle();
+    // Für B neu: muss B selbst noch hochladen.
+    expect((row.hubRev, row.hubDirty), (0, true));
   });
 
   test('Verschlüsselung: falscher Schlüssel wird abgewiesen', () async {
@@ -154,8 +121,8 @@ void main() {
   test('Abgleich über HTTP (localhost) mit Einladung', () async {
     final a = await testContext(name: 'Lena');
     final b = await testContext(name: 'Tom');
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Honig')]);
-    await ShoppingRepository(b).addItems([const ParsedItem(name: 'Senf')]);
+    await addChore(a, 'Honig');
+    await addChore(b, 'Senf');
     final serviceA = SyncService(a);
     final serviceB = SyncService(b);
     addTearDown(serviceA.dispose);
@@ -172,14 +139,11 @@ void main() {
     final reached = await serviceB.join(local, keepMine: true);
     expect(reached, isTrue);
     for (final ctx in [a, b]) {
-      final names = (await ShoppingRepository(ctx).openItems())
-          .map((i) => i.name)
-          .toSet();
-      expect(names, {'Honig', 'Senf'});
+      expect(await choreNames(ctx), {'Honig', 'Senf'});
     }
 
     // Folgeabgleich überträgt nur Neues.
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Tee')]);
+    await addChore(a, 'Tee');
     final changed = await serviceB.syncWith(
       '127.0.0.1',
       serviceA.port!,
@@ -194,7 +158,7 @@ void main() {
   test('Beitritt ohne eigene Daten verwirft lokale Einträge', () async {
     final a = await testContext();
     final b = await testContext();
-    await ShoppingRepository(b).addItems([const ParsedItem(name: 'Alt')]);
+    await addChore(b, 'Alt');
     final serviceA = SyncService(a);
     final serviceB = SyncService(b);
     addTearDown(serviceA.dispose);
@@ -210,10 +174,10 @@ void main() {
       ),
       keepMine: false,
     );
-    expect(await ShoppingRepository(b).openItems(), isEmpty);
-    final deps = await (b.db.select(b.db.departments)
+    expect(await choreNames(b), isEmpty);
+    final areas = await (b.db.select(b.db.areas)
           ..where((t) => t.deleted.equals(false)))
         .get();
-    expect(deps, isNotEmpty);
+    expect(areas, isNotEmpty);
   });
 }

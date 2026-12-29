@@ -28,5 +28,6 @@
   "backupUnsupported": "Sicherungen sind hier nicht verfügbar.",
   "backupWrongApp": "Das ist keine Sicherung der Haushalt-App.",
   "backupContinue": "Weiter",
-  "onboardingRestore": "Ich habe eine Sicherung"
+  "onboardingRestore": "Ich habe eine Sicherung",
+  "backupTooOld": "Diese Sicherung stammt aus der Vorabversion (mit Küche und Einkauf) und lässt sich nicht mehr übernehmen."
 }

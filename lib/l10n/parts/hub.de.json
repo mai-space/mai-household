@@ -1,0 +1,93 @@
+{
+  "hubTitle": "Familienserver",
+  "hubConnect": "Mit Familienserver verbinden",
+  "hubConnectedTo": "Verbunden mit {server}",
+  "@hubConnectedTo": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "hubIntroShort": "Optional: über euren eigenen Server mit der ganzen Familie teilen",
+  "hubIntro": "Mit einem eigenen Familienserver (Mai Hub) teilt ihr Aufgaben, Müllkalender und Wäsche mit allen Familienmitgliedern — auch unterwegs. Alles wird auf dem Gerät verschlüsselt; der Server sieht nur unlesbare Daten. Ohne Server funktioniert die App genauso, nur eben auf diesem Gerät bzw. im WLAN.",
+  "hubStatusError": "Familienserver nicht erreichbar",
+  "hubStatusConnected": "Mit dem Familienserver abgeglichen",
+  "hubSyncing": "Gleicht ab …",
+  "hubWaiting": "Warte auf Freigabe durch ein Familienmitglied",
+  "hubWaitingHint": "Sobald jemand aus der Familie die App öffnet, werden die Schlüssel für dich freigegeben. Bis dahin bleiben deine Daten auf diesem Gerät.",
+  "hubErrorUnreachable": "Server nicht erreichbar. Adresse und Internetverbindung prüfen.",
+  "hubErrorIncompatible": "Unter dieser Adresse läuft kein passender Mai Hub.",
+  "hubErrorHandle": "Dieser Kontoname ist ungültig oder schon vergeben.",
+  "hubErrorCode": "Der Code stimmt nicht oder ist abgelaufen.",
+  "hubErrorFingerprint": "Beigetreten, aber der Sicherheitscode passte nicht. Vergleicht ihn bitte persönlich.",
+  "hubErrorIdentity": "Der Schlüssel eines Familienmitglieds hat sich geändert. Bitte den Sicherheitscode vergleichen, bevor ihr weiter teilt.",
+  "hubErrorRecovery": "Wiederherstellung fehlgeschlagen. Kontoname und Schlüssel prüfen.",
+  "hubErrorLink": "Der Kopplungs-Code ist abgelaufen oder wurde schon benutzt.",
+  "hubErrorServer": "Der Familienserver hat einen Fehler gemeldet.",
+  "hubScanInvite": "Einladung scannen",
+  "hubScanInviteHint": "QR-Code eines Familienmitglieds oder eines eigenen Geräts",
+  "hubScanJoinHint": "Einer weiteren Familie beitreten oder Gerät koppeln",
+  "hubSetupNew": "Neuen Server einrichten",
+  "hubSetupNewHint": "Du bist die erste Person auf eurem Server (Code aus dem Server-Log)",
+  "hubEnterCode": "Einladungscode eingeben",
+  "hubEnterCodeHint": "Statt QR-Code: Adresse und Code von Hand",
+  "hubRecover": "Konto wiederherstellen",
+  "hubRecoverHint": "Alle Geräte verloren? Mit dem Wiederherstellungsschlüssel",
+  "hubFamily": "Familie",
+  "hubInvite": "Familienmitglied einladen",
+  "hubInviteHint": "QR-Code zum Scannen auf dem anderen Handy",
+  "hubLinkDevice": "Weiteres Gerät koppeln",
+  "hubLinkDeviceHint": "Eigenes Tablet oder eine andere Mai-App mit deinem Konto verbinden",
+  "hubSafety": "Sicherheit",
+  "hubFingerprint": "Dein Sicherheitscode",
+  "hubRecoveryCreate": "Wiederherstellungsschlüssel erstellen",
+  "hubRecoveryCreateHint": "Ohne ihn sind bei Verlust aller Geräte die geteilten Daten weg",
+  "hubDisconnect": "Verbindung trennen",
+  "hubDisconnectHint": "Daten bleiben auf diesem Gerät",
+  "hubDisconnectConfirm": "Dieses Gerät gleicht danach nicht mehr mit dem Familienserver ab. Deine Daten bleiben hier; die der anderen auch bei ihnen.",
+  "hubFamilyName": "Name der Familie",
+  "hubFamilyNameHint": "z. B. Familie Beispiel",
+  "hubInviteShow": "Lass das neue Familienmitglied diesen Code in der Haushalt-App scannen (Familie & Einstellungen → Familienserver → Einladung scannen). Gültig 3 Tage, einmal verwendbar.",
+  "hubInviteFingerprint": "Sicherheitscode zum Vergleichen: {code}",
+  "@hubInviteFingerprint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "hubLinkShow": "Scanne diesen Code auf dem anderen Gerät oder in der anderen Mai-App. Gültig 10 Minuten.",
+  "hubLinkWarning": "Wer diesen Code scannt, bekommt Zugriff auf dein Konto. Nur auf eigenen Geräten verwenden.",
+  "hubRecoveryTitle": "Wiederherstellungsschlüssel",
+  "hubRecoveryText": "Schreib diesen Schlüssel auf oder drucke ihn aus und bewahre ihn sicher auf. Er wird nur jetzt angezeigt.",
+  "hubCopy": "Kopieren",
+  "hubRecoveryDone": "Notiert",
+  "hubSetupCode": "Einrichtungscode",
+  "hubInviteCode": "Einladungscode",
+  "hubRecoveryKey": "Wiederherstellungsschlüssel",
+  "hubServer": "Adresse des Servers",
+  "hubHandle": "Kontoname",
+  "hubHandleHint": "Kleinbuchstaben, Ziffern, Punkt oder Bindestrich",
+  "hubPrivacyNote": "Die App verbindet sich nur mit dieser Adresse. Inhalte werden auf dem Gerät verschlüsselt; der Server kann sie nicht lesen.",
+  "hubJoinTitle": "Familie beitreten",
+  "hubJoinFamily": "{name} beitreten",
+  "@hubJoinFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubJoin": "Beitreten",
+  "hubJoined": "Mit dem Familienserver verbunden",
+  "aiTitle": "KI (optional)",
+  "aiEnable": "KI über den Familienserver",
+  "aiEnableHint": "Z. B. Aufgaben fair verteilen. Standard: aus",
+  "aiConsentTitle": "KI einschalten?",
+  "aiConsentText": "Für KI-Vorschläge geht die Anfrage (Aufgaben, Aufwand, Personen nur als Kürzel) im Klartext an euren Familienserver und wird dort nicht gespeichert. Du entscheidest jedes Mal, ob du einen Vorschlag übernimmst.",
+  "aiConsentAccept": "Einschalten",
+  "aiError": "Die KI hat gerade keinen brauchbaren Vorschlag geliefert.",
+  "aiSuggestionHint": "Vorschlag der KI — erst nach „Übernehmen“ ändert sich etwas.",
+  "hubErrorInsecure": "Der Familienserver muss über HTTPS erreichbar sein."
+}

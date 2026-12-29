@@ -9,6 +9,9 @@ import 'app_database.dart';
 /// spät wie alles, was wir schon von anderen Geräten gesehen haben. So
 /// gewinnt beim Zusammenführen die wirklich spätere Änderung, auch wenn die
 /// Geräteuhren leicht abweichen.
+///
+/// Format wie im Mai Hub (Protokoll § 10.3): Millisekunden << 16, die
+/// unteren 16 Bit zählen innerhalb derselben Millisekunde.
 class HybridClock {
   HybridClock({int last = 0, int Function()? wallClock})
     : _last = last, // ignore: prefer_initializing_formals
@@ -17,7 +20,12 @@ class HybridClock {
   int _last;
   final int Function() _wall;
 
-  int now() => _last = math.max(_wall(), _last + 1);
+  int get last => _last;
+
+  int now() => _last = math.max(_wall() << 16, _last + 1);
+
+  /// Zeitpunkt (ms) eines Uhrwerts.
+  static int millisOf(int hlc) => hlc >> 16;
 
   void observe(int remote) {
     if (remote > _last) _last = remote;
@@ -36,7 +44,7 @@ class DataContext {
 
   late String deviceId;
 
-  /// Person, die dieses Gerät benutzt (Mitglied im Haushalt).
+  /// Profil der Person, die dieses Gerät benutzt.
   late String memberId;
 
   final _localChanges = StreamController<void>.broadcast();
@@ -67,6 +75,13 @@ class DataContext {
     clock.observe(maxTime);
     deviceId = await setting(SettingKeys.deviceId) ?? await _init();
     memberId = (await setting(SettingKeys.memberId))!;
+  }
+
+  /// Eigenes Profil wechseln (z. B. nach dem Zusammenführen mit dem
+  /// gleichnamigen Profil des eigenen Hub-Kontos).
+  Future<void> setMemberId(String id) async {
+    await setSetting(SettingKeys.memberId, id);
+    memberId = id;
   }
 
   Future<String> _init() async {
@@ -121,7 +136,21 @@ abstract final class SettingKeys {
   /// Uhrzeit der Tageszusammenfassung, Minuten nach Mitternacht.
   static const summaryMinutes = 'summary_minutes';
   static const wasteMinutes = 'waste_minutes';
-  static const shoppingStore = 'shopping_store';
+
+  /// Mai Hub: Anmeldestand (`HubAccount.encode()`), nur in dieser
+  /// verschlüsselten Datenbank, nie in Sicherungen.
+  static const hubAccount = 'hub_account';
+
+  /// Mai Hub: gewählte Familie (`fam_…`), leer = nur eigene Geräte.
+  static const hubFamily = 'hub_family';
+
+  /// Mai Hub: Ziel-Spaces (`household`/`hub`) als JSON, um einen Wechsel
+  /// (z. B. Beitritt zu einer Familie) zu erkennen.
+  static const hubTargets = 'hub_targets';
+  static const hubLastSync = 'hub_last_sync';
+
+  /// KI über den Familienserver nutzen (Standard aus).
+  static const aiEnabled = 'ai_enabled';
 
   /// Eigener Name (zum Wiederherstellen nach einem Beitritt ohne Daten).
   static const myName = 'my_name';

@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mai_household/app/services.dart';
 import 'package:mai_household/data/app_database.dart';
 import 'package:mai_household/data/data_context.dart';
-import 'package:mai_household/domain/shopping/departments.dart';
 import 'package:mai_household/l10n/l10n.dart';
 import 'package:mai_household/main.dart';
 
@@ -81,7 +80,7 @@ Future<void> _back(WidgetTester tester) async {
 void main() {
   setUp(() => AppLocale.update(AppLocale.german));
 
-  testWidgets('Einrichten, Einkauf, Aufgaben, Küche, Haushalt', (tester) async {
+  testWidgets('Einrichten, Aufgaben, Wäsche, Müll, Familie', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -97,9 +96,15 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Neuen Haushalt einrichten'));
     await _settle(tester);
-    // Schritt 2: Läden
-    expect(find.text('Wo kauft ihr ein?').hitTestable(), findsWidgets);
-    await tester.tap(find.text('Weiter'));
+    // Schritt 2: Wer gehört dazu?
+    expect(find.text('Wer gehört dazu?').hitTestable(), findsWidgets);
+    await tester.enterText(find.byType(TextField).hitTestable().first, 'Tom');
+    await tester.tap(find.byTooltip('Hinzufügen'));
+    await _settle(tester);
+    await tester.tap(find.text('Erwachsen'));
+    await _settle(tester);
+    expect(find.text('Tom').hitTestable(), findsWidgets);
+    await tester.tap(find.text('Weiter').hitTestable());
     await _settle(tester);
     // Schritt 3: Aufgaben
     expect(find.text('Was fällt bei euch an?').hitTestable(), findsWidgets);
@@ -107,143 +112,81 @@ void main() {
 
     // Heute
     expect(find.textContaining('Lena'), findsWidgets);
+    final members = await _query(tester, services.household.members);
+    expect(members.map((m) => m.name), ['Lena', 'Tom']);
 
-    // Einkauf: Text eingeben wie gesprochen
-    await tester.tap(find.text('Einkauf').last);
-    await _settle(tester);
-    await tester.runAsync(() async {
-      await tester.enterText(
-        find.byType(TextField).first,
-        '2 l Milch, Brot und Spülmittel bei Rewe',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await _settle(tester);
-    expect(find.text('Milch').hitTestable(), findsWidgets);
-    expect(find.text('Brot').hitTestable(), findsWidgets);
-    expect(find.text('Spülmittel').hitTestable(), findsWidgets);
-    expect(find.text('KÜHLREGAL').hitTestable(), findsWidgets);
-    expect(find.text('HAUSHALT & PUTZMITTEL').hitTestable(), findsWidgets);
-
-    final items = await _query(tester, services.shopping.openItems);
-    final spuel = items.firstWhere((i) => i.name == 'Spülmittel');
-    expect(spuel.storeIds, BuiltinStore.rewe.id);
-    expect(spuel.departmentId, BuiltinDepartment.household.id);
-
-    // Ladenmodus bei Aldi: Spülmittel (nur Rewe) fehlt dort.
-    await _hideSnack(tester);
-    await tester.tap(find.text('Einkaufen'));
-    await _settle(tester);
-    await tester.tap(find.text('Aldi').last);
-    await _settle(tester);
-    expect(find.text('Bei Aldi').hitTestable(), findsWidgets);
-    expect(find.text('Spülmittel'), findsNothing);
-    await _tap(tester, find.text('Milch'));
-    await _tap(tester, find.text('Fertig'));
-    // Offene Artikel: Sheet „für anderen Laden vormerken“
-    if (find.text('Auf der Liste lassen').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Auf der Liste lassen'));
-      await _settle(tester);
-    }
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
-    await _settle(tester);
-
-    // Artikel bearbeiten (⋯)
-    await tester.tap(find.byTooltip('Bearbeiten').first);
-    await _settle(tester);
-    expect(find.text('Wo kaufen?').hitTestable(), findsWidgets);
-    Navigator.of(tester.element(find.text('Wo kaufen?'))).pop();
-    await _settle(tester);
-
-    // Aufgaben
+    // Aufgaben: „Für wen?“ und erledigen
     await tester.tap(find.text('Aufgaben').last);
     await _settle(tester);
     expect(find.text('Staubsaugen'), findsWidgets);
+    expect(find.text('Tom').hitTestable(), findsWidgets);
     await _tap(tester, find.byTooltip('Erledigt').first);
     expect(find.textContaining('danke'), findsOneWidget);
 
     // Neue Aufgabe
     await _hideSnack(tester);
-    await tester.tap(find.text('Aufgabe'));
+    await tester.tap(find.text('Aufgabe').hitTestable().last);
     await _settle(tester);
     await tester.enterText(find.byType(TextField).first, 'Keller aufräumen');
     await _tap(tester, find.text('Speichern'));
     expect(find.text('Keller aufräumen').hitTestable(), findsWidgets);
 
-    // Müllkalender + Ausgleich öffnen
-    await tester.tap(find.byTooltip('Müllabfuhr'));
-    await _settle(tester);
-    expect(find.text('Noch keine Abfuhrtermine').hitTestable(), findsWidgets);
-    await _back(tester);
-    await _settle(tester);
+    // Ausgleich: fair verteilen (ohne KI) und übernehmen
     await tester.tap(find.byTooltip('Wer hat was gemacht'));
     await _settle(tester);
     expect(find.text('Lena'), findsWidgets);
-    await _back(tester);
-    await _settle(tester);
-
-    // Küche: Rezept anlegen
-    await tester.tap(find.text('Küche').last);
-    await _settle(tester);
-    await _hideSnack(tester);
-    await tester.tap(find.text('Rezept'));
-    await _settle(tester);
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'Pfannkuchen');
-    await tester.enterText(fields.at(1), '250 g Mehl\n3 Eier\n500 ml Milch\nSalz');
-    await tester.enterText(
-      fields.at(2),
-      'Alles verrühren.\n\n20 Minuten quellen lassen.\n\nIn der Pfanne ausbacken.',
+    expect(find.text('Mit KI vorschlagen'), findsNothing);
+    await _tap(tester, find.text('Fair verteilen'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
-    await _tap(tester, find.text('Speichern'));
-    expect(find.text('Pfannkuchen').hitTestable(), findsWidgets);
-    await tester.tap(find.text('Pfannkuchen'));
     await _settle(tester);
-    expect(find.text('250'), findsNothing);
-    expect(find.text('250 g').hitTestable(), findsWidgets);
-    // Portionen verdoppeln
-    for (var i = 0; i < 4; i++) {
-      await tester.tap(find.byIcon(Icons.add).last);
-      await tester.pump();
+    await _tap(tester, find.text('Übernehmen'));
+    final chores = await _query(tester, services.chores.chores);
+    final assigned = chores.where((c) => c.assigneeId != null).map((c) => c.assigneeId);
+    expect(assigned.toSet(), members.map((m) => m.id).toSet());
+    await _back(tester);
+    await _settle(tester);
+
+    // Wäsche starten
+    await tester.tap(find.text('Wäsche').last);
+    await _settle(tester);
+    expect(find.text('Keine Wäsche unterwegs').hitTestable(), findsWidgets);
+    await _tap(tester, find.text('Waschgang starten').hitTestable().last);
+    await _tap(tester, find.text('Buntwäsche 40°'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await _settle(tester);
+    final loads = await _query(tester, services.laundry.loads);
+    expect(loads.single.label, 'Buntwäsche 40°');
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await _settle(tester);
     }
-    expect(find.text('500 g').hitTestable(), findsWidgets);
-    // Kochmodus
-    await tester.tap(find.text('Kochen').last);
-    await _settle(tester);
-    expect(find.text('Alles verrühren.').hitTestable(), findsWidgets);
-    await tester.tap(find.text('Weiter'));
-    await _settle(tester);
-    expect(find.text('20 min').hitTestable(), findsWidgets);
-    await _back(tester);
-    await _settle(tester);
-    // Auf die Einkaufsliste (Salz ist abgewählt)
-    await tester.tap(find.text('Einkaufen').last);
-    await _settle(tester);
-    expect(find.text('2 Zutaten auf die Liste').hitTestable(), findsWidgets);
-    await _tap(tester, find.text('2 Zutaten auf die Liste'));
-    final after = await _query(tester, services.shopping.openItems);
-    final milch = after.firstWhere((i) => i.normalized == 'milch');
-    // Milch wurde bei Aldi schon gekauft → neu: 1 l (1000 ml, verdoppelt).
-    expect(milch.amount, 1);
-    expect(milch.unit, 'l');
-    await _back(tester);
-    await _settle(tester);
+    expect(find.textContaining('Wäscht noch').hitTestable(), findsWidgets);
 
-    // Wochenplan-Tab
-    await tester.tap(find.text('Wochenplan'));
+    // Müll
+    await _hideSnack(tester);
+    await tester.tap(find.text('Müll').last);
     await _settle(tester);
-    expect(find.text('Zutaten der Woche einkaufen').hitTestable(), findsWidgets);
+    expect(find.text('Noch keine Abfuhrtermine').hitTestable(), findsWidgets);
 
-    // Haushalt
+    // Familie & Einstellungen
     await tester.tap(find.text('Heute').last);
     await _settle(tester);
-    await tester.tap(find.byTooltip('Haushalt'));
+    await tester.tap(find.byTooltip('Familie & Einstellungen'));
     await _settle(tester);
     expect(find.text('Lena (ich)').hitTestable(), findsWidgets);
-    expect(find.text('Noch nicht geteilt').hitTestable(), findsWidgets);
+    expect(find.text('Mit Familienserver verbinden').hitTestable(), findsWidgets);
+    await tester.tap(find.text('Mit Familienserver verbinden'));
+    await _settle(tester);
+    expect(find.text('Neuen Server einrichten').hitTestable(), findsWidgets);
+    expect(find.text('Einladung scannen').hitTestable(), findsWidgets);
+    await _back(tester);
+    await _settle(tester);
     await _back(tester);
     await _settle(tester);
 

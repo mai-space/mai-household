@@ -23,11 +23,8 @@ import java.time.ZoneId
 /** Aufgaben heute. */
 class ChoresWidgetProvider : HouseholdWidgetProvider(WidgetKind.CHORES)
 
-/** Einkaufsliste. */
-class ShoppingWidgetProvider : HouseholdWidgetProvider(WidgetKind.SHOPPING)
-
-/** Essensplan. */
-class MealsWidgetProvider : HouseholdWidgetProvider(WidgetKind.MEALS)
+/** Wäsche: laufende Waschgänge. */
+class LaundryWidgetProvider : HouseholdWidgetProvider(WidgetKind.LAUNDRY)
 
 /**
  * Gemeinsame Logik der Widgets. Größe frei wählbar; ab Android 12 liefert
@@ -56,9 +53,8 @@ abstract class HouseholdWidgetProvider(private val kind: WidgetKind) : AppWidget
                 val kindName = intent.getStringExtra(HouseholdWidgets.EXTRA_KIND)
                 val id = intent.getStringExtra(HouseholdWidgets.EXTRA_ID)
                 val target = WidgetKind.entries.firstOrNull { it.name == kindName }
-                if (target != null && id != null && target != WidgetKind.MEALS) {
-                    val store = if (target == WidgetKind.CHORES) WidgetStore.KIND_CHORE else WidgetStore.KIND_SHOP
-                    WidgetStore.toggle(context, store, id, System.currentTimeMillis())
+                if (target == WidgetKind.CHORES && id != null) {
+                    WidgetStore.toggle(context, WidgetStore.KIND_CHORE, id, System.currentTimeMillis())
                     HouseholdWidgets.refresh(context, target)
                     // Auch auf der Uhr als abgehakt zeigen.
                     val result = goAsync()
@@ -91,14 +87,13 @@ object HouseholdWidgets {
         /** Ab etwa 2×2: Liste. */
         LIST(110f, 100f),
 
-        /** Breite Liste: zusätzliche Angaben rechts (Abteilung, Dauer). */
+        /** Breite Liste: zusätzliche Angaben rechts (Dauer). */
         LIST_WIDE(250f, 100f),
     }
 
     private fun providerOf(kind: WidgetKind): Class<out HouseholdWidgetProvider> = when (kind) {
         WidgetKind.CHORES -> ChoresWidgetProvider::class.java
-        WidgetKind.SHOPPING -> ShoppingWidgetProvider::class.java
-        WidgetKind.MEALS -> MealsWidgetProvider::class.java
+        WidgetKind.LAUNDRY -> LaundryWidgetProvider::class.java
     }
 
     /** Neuer Stand aus der App oder Datumswechsel: alles neu zeichnen. */
@@ -162,7 +157,6 @@ object HouseholdWidgets {
                 v.setViewVisibility(R.id.widget_check, View.VISIBLE)
                 v.setOnClickPendingIntent(R.id.widget_check, toggle(context, kind, first.toggleId))
             }
-            if (kind == WidgetKind.SHOPPING) actions(context, v)
         }
         return v
     }
@@ -178,7 +172,6 @@ object HouseholdWidgets {
             v.setViewVisibility(R.id.widget_banner, View.VISIBLE)
             v.setTextViewText(R.id.widget_banner, model.banner)
         }
-        if (kind == WidgetKind.SHOPPING) actions(context, v)
 
         v.setTextViewText(R.id.widget_empty, model.empty)
         v.setEmptyView(R.id.widget_list, R.id.widget_empty)
@@ -204,25 +197,15 @@ object HouseholdWidgets {
         return v
     }
 
-    /** „+“ und Mikrofon im Einkaufs-Widget. */
-    private fun actions(context: Context, v: RemoteViews) {
-        v.setViewVisibility(R.id.widget_action_1, View.VISIBLE)
-        v.setImageViewResource(R.id.widget_action_1, R.drawable.ic_widget_add)
-        v.setContentDescription(R.id.widget_action_1, context.getString(R.string.widget_add))
-        v.setOnClickPendingIntent(R.id.widget_action_1, open(context, WidgetLinks.SHOPPING_ADD))
-        v.setViewVisibility(R.id.widget_action_2, View.VISIBLE)
-        v.setImageViewResource(R.id.widget_action_2, R.drawable.ic_widget_mic)
-        v.setContentDescription(R.id.widget_action_2, context.getString(R.string.widget_voice))
-        v.setOnClickPendingIntent(R.id.widget_action_2, open(context, WidgetLinks.SHOPPING_VOICE))
-    }
-
     /** Eine Listenzeile (auch für den Listen-Dienst bis Android 11). */
     fun row(context: Context, kind: WidgetKind, row: WidgetRow, wide: Boolean): RemoteViews {
-        if (kind == WidgetKind.MEALS) {
-            val v = RemoteViews(context.packageName, R.layout.widget_row_meal)
-            v.setTextViewText(R.id.row_meta, row.meta ?: "")
+        if (kind == WidgetKind.LAUNDRY) {
+            val v = RemoteViews(context.packageName, R.layout.widget_row_laundry)
             v.setTextViewText(R.id.row_title, row.title)
-            v.setViewVisibility(R.id.row_check, if (row.showChevron) View.VISIBLE else View.GONE)
+            v.setTextViewText(R.id.row_meta, row.meta ?: "")
+            v.setViewVisibility(R.id.row_subtitle, if (row.subtitle == null) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.row_subtitle, row.subtitle ?: "")
+            v.setContentDescription(R.id.row_root, listOfNotNull(row.title, row.meta, row.subtitle).joinToString(", "))
             v.setOnClickFillInIntent(R.id.row_root, row.fillIn(kind))
             return v
         }
@@ -280,9 +263,9 @@ object HouseholdWidgets {
         )
     }
 
-    /** Vorlage für Tipps in der Liste: abhaken bzw. Rezept öffnen. */
+    /** Vorlage für Tipps in der Liste: abhaken bzw. Wäsche öffnen. */
     private fun template(context: Context, kind: WidgetKind, id: Int): PendingIntent {
-        if (kind == WidgetKind.MEALS) {
+        if (kind == WidgetKind.LAUNDRY) {
             val intent = Intent(context, MainActivity::class.java)
                 .setAction(Intent.ACTION_VIEW)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

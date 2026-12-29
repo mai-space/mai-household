@@ -25,8 +25,16 @@ class SyncEngine {
   late final Map<String, List<String>> _columns = {
     for (final t in db.allTables)
       if (AppDatabase.syncTableNames.contains(t.actualTableName))
-        t.actualTableName: [for (final c in t.$columns) c.name],
+        t.actualTableName: [
+          for (final c in t.$columns)
+            if (!isLocalColumn(c.name)) c.name,
+        ],
   };
+
+  /// Spalten, die nur dieses Gerät betreffen (Stand beim Familienserver)
+  /// und nie per WLAN wandern.
+  static bool isLocalColumn(String name) =>
+      name == 'seq' || name.startsWith('hub_');
 
   /// Alle eigenen Zeilen mit `seq > since`.
   Future<RowBatch> exportSince(int since) async {
@@ -43,7 +51,7 @@ class SyncEngine {
         for (final r in rows)
           {
             for (final e in r.data.entries)
-              if (e.key != 'seq') e.key: e.value,
+              if (!isLocalColumn(e.key)) e.key: e.value,
           },
       ];
     }
@@ -75,13 +83,19 @@ class SyncEngine {
           final names = <String>[];
           final values = <Variable>[];
           for (final c in columns) {
-            if (c == 'seq') continue;
             if (!incoming.containsKey(c)) continue;
             names.add(c);
             values.add(_variable(incoming[c]));
           }
           names.add('seq');
           values.add(Variable.withInt(ctx.nextSeq()));
+          // Für den Familienserver: neu hochladen, bekannte Revision behalten.
+          names.addAll(['hub_rev', 'hub_dirty', 'hub_node']);
+          values.addAll([
+            Variable.withInt((local?.data['hub_rev'] as int?) ?? 0),
+            Variable.withInt(1),
+            Variable.withString(''),
+          ]);
           await db.customStatement(
             'INSERT OR REPLACE INTO $table (${names.join(', ')}) '
             'VALUES (${List.filled(names.length, '?').join(', ')})',
@@ -111,8 +125,7 @@ class SyncEngine {
     if (a != b) return a > b;
     // Gleichstand: deterministisch über den Inhalt entscheiden.
     String canon(Map<String, Object?> row) => jsonEncode([
-      for (final c in columns)
-        if (c != 'seq') _normalize(row[c]),
+      for (final c in columns) _normalize(row[c]),
     ]);
     return canon(incoming).compareTo(canon(local)) > 0;
   }

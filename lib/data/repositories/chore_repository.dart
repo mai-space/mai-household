@@ -4,6 +4,7 @@ import '../../domain/chores/schedule.dart';
 import '../../domain/waste/waste.dart';
 import '../app_database.dart';
 import '../data_context.dart';
+import 'household_repository.dart';
 
 /// Aufgabe mit berechnetem Zustand.
 class ChoreState {
@@ -134,14 +135,9 @@ class ChoreRepository {
     final completionId = DataContext.newId();
     String? nextAssignee = chore.assigneeId;
     if (chore.assignment == Assignment.rotating.index) {
-      final active =
-          await (db.select(db.members)
-                ..where((t) => t.deleted.equals(false) & t.paused.equals(false))
-                ..orderBy([
-                  (t) => OrderingTerm(expression: t.sortOrder),
-                  (t) => OrderingTerm(expression: t.name.lower()),
-                ]))
-              .get();
+      final active = (await HouseholdRepository(
+        ctx,
+      ).members()).where((m) => !m.paused && m.kind != 'pet').toList();
       nextAssignee = ChoreSchedule.nextInRotation(
         active.map((m) => m.id).toList(),
         chore.assigneeId ?? memberId,
@@ -228,6 +224,14 @@ class ChoreRepository {
                   OrderingTerm(expression: t.doneAt, mode: OrderingMode.desc),
             ]))
           .watch();
+
+  Future<List<ChoreCompletion>> completionsSince(DateTime since) =>
+      (db.select(db.choreCompletions)..where(
+            (t) =>
+                t.deleted.equals(false) &
+                t.doneAt.isBiggerOrEqualValue(since.millisecondsSinceEpoch),
+          ))
+          .get();
 
   Future<List<ChoreCompletion>> completionsOf(String choreId) =>
       (db.select(db.choreCompletions)

@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Für die Spracheingabe der Einkaufsliste.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Erkennt gesprochene Einkaufsartikel.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Zum Scannen des QR-Codes eines anderen Geräts im Haushalt.</string>
 	<key>NSLocalNetworkUsageDescription</key>

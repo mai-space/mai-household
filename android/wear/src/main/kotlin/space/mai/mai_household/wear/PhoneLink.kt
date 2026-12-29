@@ -122,15 +122,13 @@ object Refresh {
     fun tiles(context: Context) {
         val updater = TileService.getUpdater(context)
         updater.requestUpdate(ChoresTileService::class.java)
-        updater.requestUpdate(ShoppingTileService::class.java)
-        updater.requestUpdate(MealsTileService::class.java)
+        updater.requestUpdate(LaundryTileService::class.java)
     }
 
     fun complications(context: Context) {
         for (cls in listOf(
             ChoresComplicationService::class.java,
-            ShoppingComplicationService::class.java,
-            MealsComplicationService::class.java,
+            LaundryComplicationService::class.java,
         )) {
             ComplicationDataSourceUpdateRequester
                 .create(context, ComponentName(context, cls))

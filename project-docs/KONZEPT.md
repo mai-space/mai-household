@@ -1,206 +1,87 @@
-# Mai Household — UX- und Produktkonzept
+# Haushalt (mai-household) — Produktkonzept
 
-Stand: 11.10.2026 · Status: Entwurf zur Abstimmung
+Stand: 29.12.2026 · Version 2 (Neuausrichtung)
 
-Eine Haushalts-App für Paare, WGs und Familien: **Einkaufsliste**, die sich
-selbst nach Abteilung und Supermarkt sortiert, **wiederkehrende Aufgaben**
-(Boden wischen, Saugen, Müll) und ein **Rezeptbuch**, das direkt in die
-Einkaufsliste kocht. Gestaltet nach dem menschzentrierten Prozess der
-DIN EN ISO 9241-210 — wie schon das Rezept-Konzept
-(`design-concept-sharing-recipes`).
+Die Haushalts-App kümmert sich um die **alltäglichen Arbeiten** einer Familie,
+WG oder eines Paares: wiederkehrende Aufgaben, Müllabfuhr, Wäsche — fair
+verteilt und für alle sichtbar. **Rezepte, Wochenplan, Ernährung und
+Einkaufsliste** sind in die App *Meal Prep* (`app-meal-prep`) umgezogen.
 
----
-
-## 1. Was wir aus den bestehenden Projekten übernehmen
-
-| Quelle | Was sich bewährt hat | Übernahme in Mai Household |
-|--------|----------------------|----------------------------|
-| **mai-doctor-hub** (Flutter) | Flutter + drift/SQLite (verschlüsselt), DE/EN per `lib/l10n/parts/*.json` + `merge_arb.py`, 4-Tab-`NavigationBar`, `IndexedStack`, Repository-Schicht mit reaktiven Streams, lokale Notifications ohne Server, verschlüsselte `.maibackup`-Sicherung (`packages/mai_backup_format`), Autovervollständigung aus eigener Historie (`SuggestionRepository`), On-Device-KI (Gemma via LiteRT-LM) opt-in, CI mit `flutter analyze`/`flutter test`/APK, strikte Regeln zu additiven Migrationen | Gleicher Stack, gleiche Projektstruktur (`lib/features/…`, `lib/data/repositories/…`, `lib/services/…`), gleiche CLAUDE.md-Regeln zur Rückwärtskompatibilität ab dem ersten Release, Backup-Paket wiederverwenden |
-| **shopping-list** (Koffan, Go/HTMX) | Abschnitte (Sections) mit `sort_order`, „unsicher“-Markierung (nicht gefunden), Abhaken ohne Löschen, `item_history` merkt sich **letzte Abteilung pro Produkt** → nächstes Mal automatisch richtig, Fuzzy-Vorschläge (Levenshtein), Offline-Operationslog mit idempotenter Synchronisation, Echtzeit-Sync per WebSocket für mehrere Einkaufende, „Gekaufte löschen“ als Sammelaktion | Abteilungs-Lernen aus der Historie, Unsicher-Status, Operationslog als Basis für Haushalts-Sync, Bulk-Aktionen |
-| **design-concept-sharing-recipes** | Umfrage: 100 % kochen mit dem Smartphone → Mobile First; eigene Sammlungen (100 %) wichtiger als Lesezeichen; Offline-Lesen wichtig (64 %); Anekdoten/Familienkommentare erkennbar, aber am Seitenende; Tipps & Tricks als zugeklapptes Akkordeon über der Anleitung; Portionen in der Detailansicht skalierbar; Zutaten in Verwendungsreihenfolge; Filter-Taxonomie (Herkunft, Ernährungsart, Unverträglichkeit, Anlass, Saison); Typografie: dicke Überschriften, dünne Labels, gerahmte Listen | Rezept-Datenmodell (Zutat, Schritt, Haushaltsgerät, Anekdote, Sammlung), Kategorien als Tags, Layout-Erkenntnisse. **Anders:** kein 14-Schritte-Wizard (zu lang für den Alltag) — siehe 5.3 |
+Gestaltet nach dem menschzentrierten Prozess der DIN EN ISO 9241-210.
 
 ---
 
-## 2. Nutzungskontext (ISO 9241-210, Schritt 1)
+## 1. Abgrenzung der Mai-Apps
+
+| App | Zuständig für |
+|-----|---------------|
+| **Haushalt** | Aufgaben je Bereich, Müllkalender, Wäsche, Fairness, Familienprofile |
+| **Meal Prep** | Rezepte (auch eigene), Wochenplan, Ernährung (`diet`), Einkaufsliste inkl. Sprache und Ladenmodus |
+| Budget, Fitness, Doctor Hub | unverändert |
+| Mai Launcher | eigener Skin; zeigt die Widgets der Apps nativ |
+
+Alle Apps teilen über denselben selbst gehosteten **Mai Hub**
+(`app-hub`, Protokoll `docs/PROTOCOL.md`) und dieselben **Profile**
+(Sammlung `profile` im Bereich `hub`).
+
+---
+
+## 2. Nutzungskontext
 
 ### Personas
 
-- **Lena (34), plant für die Familie.** Schreibt Einkäufe nebenbei auf, oft mit
-  Kind auf dem Arm oder Händen im Teig → *Sprache, eine Hand, kein Tippen.*
-- **Tom (36), kauft auf dem Heimweg ein.** Entscheidet spontan, ob Aldi oder
-  Rewe auf dem Weg liegt → *will nur sehen, was es in diesem Laden gibt, in
-  Gang-Reihenfolge.*
-- **Mia (15), soll im Haushalt helfen.** Reagiert auf klare, kleine Aufgaben,
-  nicht auf Vorwürfe → *sichtbare Fairness, kein Nörgel-Push.*
-- **Oma Ingrid (71), Familienrezepte.** Will Rezepte weitergeben, nicht
-  Formulare ausfüllen → *Foto vom Rezeptzettel reicht.*
+- **Lena (34), organisiert die Familie.** Will sehen, was heute dran ist, und
+  nicht ständig erinnern müssen → *ein Blick auf „Heute“, Erinnerungen an die
+  zuständige Person.*
+- **Tom (36), macht viel, aber spontan.** → *abhaken, auch wenn es nicht
+  „seine“ Aufgabe war; zählt trotzdem.*
+- **Mia (15), soll helfen.** Reagiert auf klare, kleine Aufgaben, nicht auf
+  Vorwürfe → *sichtbare Fairness, kein Ranking, halber Anteil als Kind.*
 
 ### Nutzungssituationen
 
-| Situation | Umgebung | Konsequenz für die Gestaltung |
-|-----------|----------|-------------------------------|
-| Kühlschrank offen, „Milch ist alle“ | Hände voll, 5 Sekunden Zeit | Sprachaufnahme mit einem Tap / vom Sperrbildschirm-Widget; keine Rückfrage, nur Undo |
-| Im Supermarkt | Schlechtes Netz, eine Hand am Wagen, grelles Licht | Offline, große Trefferflächen (≥ 56 dp), hoher Kontrast, Display bleibt an, Abhaken per Wisch |
-| Sonntag Wochenplanung | Sofa, Zeit, gemeinsam | Rezepte → Wochenplan → Einkaufsliste in einem Fluss |
-| Abends Müll | Routine | Erinnerung *am Vorabend* der Abholung, nicht am Morgen |
-| Putzen | Sporadisch, „wenn’s nötig ist“ | Fälligkeit relativ zur letzten Erledigung, nicht starre Termine |
+| Situation | Konsequenz |
+|-----------|------------|
+| Waschmaschine läuft | Waschgang mit Programm starten; Erinnerung, wenn fertig, an die zuständige Person |
+| Abends Müll | Erinnerung *am Vorabend* der Abholung |
+| Putzen „wenn’s nötig ist“ | Fälligkeit relativ zur letzten Erledigung |
+| Wer macht was? | Fair-verteilen-Vorschlag, auf Wunsch mit KI |
 
 ### Leitprinzipien
 
-1. **Erfassen ohne Nachdenken.** Jede Eingabe (Sprache, Text, Rezept) wird
-   sofort einsortiert. Der Mensch korrigiert, die App fragt nicht vorher.
-2. **Die App lernt, statt zu konfigurieren.** Abteilung, Laden und Gang-
-   Reihenfolge werden aus Verhalten gelernt; Einstellungen sind optional.
-3. **Freundlich statt fordernd.** Aufgaben zeigen Zustand („Bad ist bald
-   wieder dran“), keine roten Überfällig-Zähler, keine Rangliste.
-4. **Lokal zuerst.** Alles funktioniert offline; Teilen im Haushalt ist ein
-   bewusster Schritt (Privacy first wie im Doctor Hub).
-5. **Ein Haushalt, mehrere Menschen.** Jede Liste/Aufgabe ist geteilt,
-   Zuweisung ist Einladung, nicht Pflicht.
+1. **Freundlich statt fordernd.** Zustand statt roter Zähler, kein Ranking.
+2. **Lokal zuerst.** Alles funktioniert offline und ohne Konto.
+3. **Teilen ist ein bewusster Schritt** — im WLAN per QR oder über den
+   eigenen Familienserver, immer Ende-zu-Ende-verschlüsselt.
+4. **KI ist optional.** Aus, bis sie jemand ausdrücklich erlaubt; jede
+   Funktion geht auch ohne.
+5. **Profile für alle.** Jede Person (Erwachsene, Kinder, Haustiere) hat ein
+   Profil; Aufgaben, Wäsche und Fairness beziehen sich darauf.
 
 ---
 
 ## 3. Informationsarchitektur
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│  Heute   │   Einkauf   │   Aufgaben   │   Küche          │  ← NavigationBar
-└──────────────────────────────────────────────────────────┘
-            🎤 Globaler Sprach-FAB auf jedem Tab
-            ⚙ Haushalt & Einstellungen über Avatar oben rechts
+┌──────────────────────────────────────────────┐
+│  Heute   │  Aufgaben  │  Wäsche  │   Müll     │  ← NavigationBar
+└──────────────────────────────────────────────┘
+   ⚙ Familie & Einstellungen oben rechts (Profile, Familienserver, KI,
+     Teilen im WLAN, Sicherung)
 ```
 
 | Tab | Inhalt |
 |-----|--------|
-| **Heute** | Was heute dran ist: fällige Aufgaben (meine zuerst), Müllabfuhr morgen, heutiges Gericht aus dem Wochenplan, Einkaufs-Kurzinfo („12 Dinge, davon 8 bei Aldi“) |
-| **Einkauf** | Eine Haushaltsliste, gefiltert/sortiert nach Laden; Ladenmodus; Verlauf/Favoriten |
-| **Aufgaben** | Räume/Bereiche mit Aufgaben, Fälligkeitsbalken, Zuweisungen, Müllkalender |
-| **Küche** | Rezeptbuch (Sammlungen, Suche, Filter), Wochenplan, Kochmodus |
-
-Bewusst **eine** Einkaufsliste statt vieler Listen pro Laden (Koffan-Modell
-„Liste je Laden“): Menschen denken „wir brauchen Milch“, nicht „Milch auf die
-Aldi-Liste“. Der Laden ist eine *Ansicht*, keine Ablage.
+| **Heute** | Fällige Aufgaben (meine zuerst), Müll heute/morgen, Wäsche, die jetzt dran ist |
+| **Aufgaben** | Aufgaben je Bereich, Filter nach Person, Fairness „Wer hat was gemacht“ und „Fair verteilen“ |
+| **Wäsche** | Laufende Waschgänge: wäscht → aufhängen/Trockner → wegräumen, je mit zuständiger Person |
+| **Müll** | Abfuhrkalender (manuell oder `.ics`-Import), Erinnerung am Vorabend |
 
 ---
 
-## 4. Einkaufsliste
+## 4. Aufgaben
 
-### 4.1 Automatische Sortierung nach Abteilung
-
-Standard-Abteilungen (anpassbar, ergänzbar, als `intEnum`-freie Tabelle):
-
-Obst & Gemüse · Brot & Backwaren · Kühlregal (Milch, Käse, Joghurt) ·
-Fleisch & Wurst · Fisch · Tiefkühl · Nudeln, Reis & Getreide · Konserven &
-Fertiges · Backen · Gewürze, Öl & Saucen · Frühstück (Müsli, Aufstrich,
-Kaffee/Tee) · Süßes & Snacks · Getränke · Drogerie & Hygiene · Haushalt &
-Putzmittel · Baby · Tier · Sonstiges
-
-**Klassifikation — Kaskade, schnellste/persönlichste Quelle zuerst:**
-
-1. **Haushalts-Historie** (wie Koffan `item_history.last_section_id`): Wurde
-   „Hafermilch“ einmal nach *Kühlregal* verschoben, landet sie dort für immer.
-2. **Mitgeliefertes Wörterbuch** (`assets/catalog/products.de.json`,
-   ~2 000 Begriffe inkl. Synonyme, Plural, Marken-Gattungen: „Tempos“ →
-   Drogerie). Normalisierung: Kleinschreibung, Umlaute, Singular
-   („Tomaten“ → „tomate“), Mengen/Einheiten abgeschnitten.
-3. **Fuzzy-Treffer** (Levenshtein/Teilwort: „Vollkorntoast“ → *toast*).
-4. **Optional On-Device-KI** (wenn Gemma-Modell geladen, wie im Doctor Hub):
-   nur für unbekannte Begriffe, Ergebnis wird in die Historie übernommen.
-5. Sonst *Sonstiges* — mit dezentem Hinweis „Wohin gehört das?“ (ein Tap auf
-   eine Abteilung lernt dauerhaft).
-
-Korrektur ist **Drag & Drop** in eine andere Abteilung oder Long-Press →
-Abteilung wählen. Kein Dialog beim Anlegen.
-
-### 4.2 Supermärkte (Aldi, HIT, Rewe, Netto …)
-
-- Läden als eigene Einträge mit Farbe/Logo-Kürzel (keine Markenlogos
-  einbinden — nur Name + Farbe), vorbelegt: **Aldi, HIT, Rewe, Netto**;
-  beliebig ergänzbar (Lidl, Edeka, dm, Wochenmarkt …), optional mit Filiale.
-- Jeder Artikel hat **„Wo?“ = egal (Standard) oder ein/mehrere Läden**.
-  „Hafermilch nur bei Rewe“ wird ebenfalls gelernt: wurde ein Artikel dreimal
-  im selben Laden abgehakt, schlägt die App diesen Laden vor (als Chip, nicht
-  automatisch gesetzt).
-- **Pro Laden eine eigene Abteilungs-Reihenfolge** (Aldi beginnt mit Obst,
-  HIT mit Getränken). Sie wird
-  - initial aus einer Vorlage je Kette gesetzt und
-  - **implizit gelernt**: die Reihenfolge, in der im Ladenmodus abgehakt
-    wird, verschiebt die Abteilungen schrittweise (gleitender Mittelwert der
-    Abhak-Position je Abteilung). Nach 2–3 Einkäufen entspricht die Liste dem
-    eigenen Laufweg — ohne Einstellungsseite.
-- Ansicht oben als Chip-Leiste: `Alle · Aldi 8 · HIT 3 · Rewe 5 · Netto 2`
-  (Zähler = offene Artikel inkl. „egal“).
-
-### 4.3 Ladenmodus („Ich bin bei …“)
-
-Ein Tap auf „Einkaufen bei Aldi“:
-
-- Liste zeigt nur Artikel für Aldi + „egal“, in Aldi-Reihenfolge.
-- Display bleibt an, größere Schrift, Abhaken per Tap oder Wisch nach rechts;
-  abgehakte wandern in einen eingeklappten Bereich „Im Wagen (7)“.
-- Wisch nach links = **„Gab’s nicht“** (Koffan „unsicher“): Artikel bleibt
-  offen und wird für den nächsten Laden markiert.
-- „Fertig“ → Zusammenfassung: „3 Dinge noch offen — bei Rewe vormerken?“
-- Andere Haushaltsmitglieder sehen live „Tom kauft gerade bei Aldi ein“ und
-  können noch etwas ergänzen (Sync, siehe 7).
-- Später: Geofence-Vorschlag „Du bist bei Netto — Liste öffnen?“ (opt-in).
-
-### 4.4 Sprachgesteuert Einkaufsliste erstellen
-
-**Interaktion:** Großer Mikrofon-FAB (global), Homescreen-Widget und
-Quick-Settings-Kachel. Gedrückt halten = sprechen, loslassen = fertig
-(alternativ Tap-Start/Auto-Stopp bei Stille).
-
-**Beispiel:** *„Zwei Liter Milch, ein Brot, Eier und drei Paprika, und
-Spülmittel bei Rewe“*
-
-```
-✓ Milch          2 l     Kühlregal
-✓ Brot           1       Brot & Backwaren
-✓ Eier                   Kühlregal
-✓ Paprika        3       Obst & Gemüse
-✓ Spülmittel             Haushalt        · Rewe
-                         [Rückgängig]  (Snackbar, 8 s)
-```
-
-**Pipeline (alles auf dem Gerät):**
-
-1. **Spracherkennung**: Android `SpeechRecognizer` mit Offline-Präferenz
-   (`speech_to_text`-Plugin bzw. eigener Kanal wie die Kotlin/Swift-Kanäle im
-   Doctor Hub), Sprache = Systemsprache.
-2. **Zerlegung** (deterministischer Parser, getestet): Trennung an „,“,
-   „und“, „sowie“, „außerdem“; Zahlwörter („zwei“, „ein halbes“), Einheiten
-   (l, ml, g, kg, Packung, Dose, Bund, Flasche, Stück); Ladenerkennung
-   („bei/von/im Rewe“ – gilt für den letzten oder alle Artikel, je nach
-   Position); Verben ignorieren („wir brauchen noch“, „kauf mal“).
-3. **Abgleich** mit offenen Artikeln: „Milch“ steht schon drauf → Menge
-   erhöhen statt Duplikat.
-4. **Klassifikation** nach 4.1.
-5. **Bestätigung ohne Dialog**: Ergebnis animiert in die Liste, Undo-Snackbar,
-   Tippen auf eine Zeile korrigiert.
-
-Optional: Gemma (wenn installiert) als Fallback für freie Sätze
-(„für Pfannkuchen fehlt noch alles“ → Rezept erkennen → Zutaten anbieten).
-Später: Google-Assistant-App-Actions / Siri-Kurzbefehl „Füge Milch zur
-Einkaufsliste hinzu“.
-
-Sprache funktioniert auch für **Aufgaben** („Bad geputzt“ hakt die Aufgabe
-ab) — Erkennungswörter je Aufgabe aus ihrem Namen.
-
-### 4.5 Weitere Einkaufs-Details
-
-- **Schnell-Hinzufügen** per Text mit Vorschlägen aus Historie (häufigste
-  zuerst, wie `SuggestionRepository`), leeres Feld zeigt „Oft gekauft“.
-- **Standardartikel/Vorrat**: „Immer da haben“ (Milch, Klopapier) → Vorschlag,
-  wenn lange nicht gekauft (Ø-Intervall aus Historie).
-- Notiz und Menge je Artikel, Foto optional („diese Sorte“).
-- Herkunft sichtbar: „für Lasagne (Do)“ bei Artikeln aus Rezepten.
-
----
-
-## 5. Aufgaben
-
-### 5.1 Modell
+### 4.1 Modell
 
 - **Bereiche/Räume**: Küche, Bad, Wohnzimmer, Schlafzimmer, Flur, Draußen,
   Allgemein (anpassbar, Icon + Farbe).
@@ -217,7 +98,7 @@ ab) — Erkennungswörter je Aufgabe aus ihrem Namen.
   von „frisch“ bis „dran“ füllt (Anteil der verstrichenen Intervallzeit).
   Überfällig wird nicht rot, sondern einfach „voll“.
 
-### 5.2 Vorlagen beim Einrichten
+### 4.2 Vorlagen beim Einrichten
 
 Beim Onboarding: „Was fällt bei euch an?“ — antippbare Vorlagen statt leerer
 Seite, jeweils mit sinnvollem Intervall:
@@ -231,7 +112,7 @@ Seite, jeweils mit sinnvollem Intervall:
 | Wäsche | Wäsche waschen (3 T), Wäsche aufhängen/zusammenlegen |
 | Draußen | Pflanzen gießen (3 T), Altglas wegbringen (14 T) |
 
-### 5.3 Müllabfuhr
+### 4.3 Müllabfuhr
 
 Eigener Typ, weil fest terminiert und farbcodiert: Restmüll (grau), Bio
 (braun), Papier (blau), Gelber Sack/Tonne (gelb), Glas.
@@ -243,7 +124,7 @@ Eigener Typ, weil fest terminiert und farbcodiert: Restmüll (grau), Bio
 - Wichtig zu trennen: *Mülleimer in der Wohnung leeren* (gleitende Aufgabe)
   vs. *Tonne rausstellen* (fester Termin).
 
-### 5.4 Zuweisung & Fairness — menschzentriert
+### 4.4 Zuweisung & Fairness — menschzentriert
 
 - Zuweisung optional. „Rotierend“ wechselt nach jeder Erledigung zur nächsten
   Person.
@@ -256,186 +137,70 @@ Eigener Typ, weil fest terminiert und farbcodiert: Restmüll (grau), Bio
   zu einer gewählten Uhrzeit + Müll-Vorabend. Snooze „heute nicht“ ohne
   schlechtes Gewissen (verschiebt um 1 Tag, kein Zähler).
 - Urlaub/Abwesenheit: Person pausieren → rotierende Aufgaben überspringen sie.
+- **Fair verteilen**: Vorschlag, wer welche wiederkehrende Aufgabe übernimmt,
+  nach Aufwandsminuten pro Woche und Anteil (Erwachsene 1, Kinder ½,
+  Haustiere 0). Ohne KI rechnet die App selbst (`domain/chores/fair_split.dart`);
+  mit erlaubter KI kommt ein Vorschlag über das KI-Gateway des
+  Familienservers, der gegen dieselben Regeln geprüft und ergänzt wird.
+  Erst „Übernehmen“ ändert etwas.
 
 ---
 
-## 6. Küche: Rezeptbuch & Wochenplan
+### 4.5 Wäsche
 
-### 6.1 Rezept erfassen — drei Wege, alle kurz
-
-Erkenntnis aus dem Rezept-Projekt: Der 14-Schritte-Wizard sichert Qualität,
-ist aber für Familienrezepte im Alltag zu lang. Deshalb **progressive
-Offenlegung**:
-
-1. **Schnell**: Titel, Zutaten (eine pro Zeile, freier Text wie
-   „200 g Mehl“ — gleicher Parser wie Sprache), Zubereitung (Absätze = Schritte).
-   Alles andere optional, später ergänzbar.
-2. **Foto/Scan**: Rezeptzettel oder Kochbuchseite fotografieren → OCR (ML Kit
-   Texterkennung + Dokumentenscanner, beides schon im Doctor Hub) → Vorschau
-   mit erkannten Zutaten/Schritten zum Korrigieren. Originalfoto bleibt am
-   Rezept („Omas Handschrift“).
-3. **Link-Import**: Rezept-URL teilen → schema.org-`Recipe`-JSON-LD auslesen
-   (Chefkoch & Co. liefern das) → Quelle wird gespeichert.
-
-Optionale Felder (aus dem Domänenmodell): Portionen, Zeiten (Vorbereitung /
-Kochen / Ruhen), Schwierigkeit, Haushaltsgeräte, Kategorien (Herkunft,
-Ernährungsart, Unverträglichkeit, Anlass, Saison — Taxonomie aus
-`PPSS21_Mai_Filter_und_Kategorien.md`), Tipps & Tricks, **Anekdote**, Fotos.
-
-### 6.2 Rezept lesen & kochen
-
-- Kopf: Foto, Titel (dicke Schrift), Labels dünn; Zeiten/Portionen als Chips.
-- **Portionen-Stepper** skaliert alle Mengen (Einheiten sinnvoll runden,
-  „1,5 Eier“ → „1–2 Eier“).
-- Zutaten in Verwendungsreihenfolge, gerahmte Liste (Styleguide-Erkenntnis).
-- „Tipps & Tricks“ als **eingeklapptes Akkordeon** über der Anleitung.
-- **Anekdote/Familiengeschichte am Ende**, deutlich als solche gestaltet.
-- **Kochmodus**: Bildschirm bleibt an, ein Schritt pro Seite, große Schrift,
-  Zutaten des Schritts eingeblendet, Timer aus erkannten Zeitangaben
-  („20 Minuten köcheln“ → Timer-Button), Sprachbefehl „weiter“/„zurück“.
-- **„Auf die Einkaufsliste“**: Bottom-Sheet mit allen Zutaten, Vorrats-
-  artikel (Salz, Öl) vorab abgewählt, Haken entfernen = „haben wir“. Mengen
-  werden mit bestehenden Artikeln zusammengeführt, Herkunft „für Lasagne“.
-
-### 6.3 Organisieren
-
-- **Sammlungen** (wichtigste Personalisierung lt. Umfrage, 100 %) mit eigenem
-  Titelbild; Favoriten; Lesezeichen nur nachrangig.
-- Suche über Titel, Zutaten, Tags („was kann ich mit Zucchini machen?“).
-- Export als PDF / Teilen als Datei (Drucken ist selten, aber gewünscht).
-
-### 6.4 Wochenplan (Brücke zwischen allen drei Bereichen)
-
-- 7 Tage, je Tag ein oder mehrere Gerichte (Rezept oder Freitext „Pizza
-  bestellen“), wer kocht.
-- „Zutaten für die Woche einkaufen“ → ein Sheet mit allen Zutaten,
-  zusammengeführt und nach Abteilung sortiert.
-- „Heute“ zeigt das Gericht des Tages; Kochmodus mit einem Tap.
+- **Waschgang** = Programm (Name + Minuten, eingebaut: Kurz 30, Bunt 120,
+  Weiß 150, Fein 60, Handtücher 140, Trockner 90; eigene ergänzbar),
+  gestartet von, zuständig (optional), Stufe `washing → drying → done`.
+- Zustand ergibt sich aus Stufe und `endsAt` (`domain/laundry/laundry.dart`):
+  *wäscht*, *fertig – aufhängen*, *trocknet*, *trocken – wegräumen*.
+  Leine rechnet mit 20 Stunden, Trockner mit Programmdauer.
+- Erinnerung bei Ende an die zuständige Person, sonst an die, die gestartet
+  hat. Widget und Uhr zeigen dieselben Zustände (rechnen selbst mit `endsAt`).
 
 ---
 
-## 7. Haushalt teilen & Daten
+## 5. Profile, Teilen, Sync
 
-**Lokal zuerst, Teilen opt-in** (Privacy first wie Doctor Hub, aber Teilen ist
-hier Kernnutzen):
+- **Profile** (`profiles`): Name, Kürzel, Farbe, Art (`adult|child|pet`),
+  Geburtsjahr, Hub-Konto (`userId`). Geteilt mit allen Mai-Apps über die
+  Hub-Sammlung `profile` (Felder nach PROTOCOL § 9); unbekannte Felder
+  anderer Apps bleiben in `extra` erhalten. Gehören mehrere Profile zum
+  selben Konto, gewinnt die kleinste ID, Verweise werden umgehängt.
+- **App-eigene Einstellungen je Person** (`members`: pausiert, Reihenfolge,
+  aktiv) bleiben im Bereich `household`.
+- **Familienserver (Mai Hub)**: optional. Konto mit Schlüsselpaar auf dem
+  Gerät, Familie anlegen oder per Einladungs-QR beitreten, weitere Geräte per
+  Kopplungs-QR, Wiederherstellungsschlüssel. Alle Inhalte werden auf dem
+  Gerät verschlüsselt; der Server sieht keinen Klartext. Die Zugangsdaten
+  liegen nur in der verschlüsselten Datenbank und nie in Sicherungen.
+- **Ohne Server** bleibt das Teilen im selben WLAN per QR (`maihh:1`).
+- **KI** (optional, über das KI-Gateway des Hubs): nur nach Zustimmung;
+  übertragen werden nur Kürzel (P1, P2 …), Aufgabennamen und Minuten.
 
-- Drift/SQLite (verschlüsselt) auf jedem Gerät; jede Änderung zusätzlich als
-  Operation in einem Log (`pending_ops`, Konzept aus Koffan
-  `offline_operations`: idempotente IDs, Wiederholung ohne Duplikate,
-  Last-Write-Wins pro Feld).
-- **Synchronisation** über einen kleinen, **selbst hostbaren Go-Server**
-  (Koffan-Architektur: Fiber + SQLite + WebSocket, ~3 MB RAM) als Relais für
-  **Ende-zu-Ende-verschlüsselte** Operationen. Der Server sieht keine
-  Klartexte (Einkaufslisten verraten viel: Gesundheit, Gewohnheiten).
-- **Haushalt beitreten** per QR-Code/Einladungslink auf dem Gerät eines
-  Mitglieds (enthält Haushaltsschlüssel) — kein Account, keine E-Mail.
-- Ohne Server: App funktioniert vollständig für ein Gerät; Sicherung/Umzug
-  per verschlüsselter `.maihh`-Sicherung (`packages/mai_backup_format`).
-
-### Datenmodell (Skizze)
+### Datenmodell (Schema v2)
 
 ```
-Household(id, name)                    Member(id, name, color, paused)
-Store(id, name, color, sort)           Department(id, name, icon, sort)
-StoreDepartmentOrder(storeId, departmentId, position, learnedWeight)
-ShoppingItem(id, name, normalizedName, qty, unit, note, departmentId,
-             status[open|inCart|notFound|done], addedBy, recipeId?, mealPlanId?,
-             createdAt, doneAt, doneInStoreId?)
-ShoppingItemStore(itemId, storeId)     ← leer = „egal“
-ProductMemory(normalizedName, departmentId, storeId?, usageCount,
-              avgIntervalDays, lastBoughtAt, isStaple)
-Area(id, name, icon, color)
-Chore(id, areaId, name, effort, recurrence[floating|fixed|once],
-      intervalDays?, rrule?, assignment[none|member|rotating], assigneeId?,
-      remind, archived)
-ChoreCompletion(id, choreId, memberId, doneAt)      ← Fairness & Historie
-WasteType(id, name, color)  WastePickup(id, wasteTypeId, date)
-Recipe(id, title, servings, prepMin, cookMin, restMin, difficulty,
-       story(Anekdote), tips, sourceUrl?, createdBy, createdAt)
-RecipeIngredient(id, recipeId, pos, qty, unit, name, note, departmentId?)
-RecipeStep(id, recipeId, pos, text, timerSec?)
-RecipeMedia(id, recipeId, path, kind[photo|scan])
-Tag(id, kind[origin|diet|intolerance|occasion|season|custom], name)
-RecipeTag(recipeId, tagId)   Collection(id, name, coverPath)  CollectionRecipe
-MealPlanEntry(id, date, recipeId?, freeText?, cookId?)
-PendingOp(id, entity, entityId, payload(enc), createdAt, sentAt?)
+Profile(id, name, short, color, kind, birthYear?, userId?, extra)
+Member(id → Profile, paused, sortOrder, active)        ← App-Einstellungen
+Area(id, name, sortOrder)
+Chore(id, name, areaId, effortMinutes, recurrence, intervalDays, weekdays,
+      dueDate, assignment, assigneeId?, lastDoneAt?, lastDoneBy?,
+      snoozedUntil?, remind, createdAt)
+ChoreCompletion(id, choreId, memberId, doneAt, effortMinutes)
+WastePickup(id, type, day, assigneeId?)
+LaundryProgram(id, name, minutes, sortOrder)
+LaundryLoad(id, label, stage, startedAt, endsAt, startedBy, assigneeId?,
+            doneAt?, doneBy?)
+HubState(spaceId, cursor)                               ← nur lokal
 ```
 
-Alle Enums als `intEnum` nur am Ende erweitern; ab Release 1.0 gelten die
-CLAUDE.md-Regeln des Doctor Hub (additive Migrationen, Migrationstests).
+Geteilte Tabellen tragen `SyncColumns` (`updatedAt` als hybride Uhr,
+`seq`, `deleted`) und für den Hub `hub_rev`, `hub_dirty`, `hub_node`.
 
 ---
 
-## 8. Screens (Low-Fidelity)
+## 6. Nächste Schritte
 
-**Einkauf — Übersicht**
-```
-┌─────────────────────────────────┐
-│ Einkauf                    👤   │
-│ [Alle 18] [Aldi 8] [HIT 3]      │
-│ [Rewe 5] [Netto 2] [+]          │
-│ ┌ + Was fehlt? ───────── 🎤 ┐   │
-│ OBST & GEMÜSE                   │
-│ ○ Paprika        3              │
-│ ○ Bananen               Aldi    │
-│ KÜHLREGAL                       │
-│ ○ Milch          2 l            │
-│ ○ Hafermilch            Rewe    │
-│ ○ Eier · für Pfannkuchen (Sa)   │
-│ ...                             │
-│        [ 🛒 Einkaufen bei … ]   │
-└─────────────────────────────────┘
-```
-
-**Heute**
-```
-┌─────────────────────────────────┐
-│ Guten Abend, Lena               │
-│ ┌ Morgen früh ───────────────┐  │
-│ │ 🟦 Papier  🟨 Gelber Sack   │  │
-│ │ Tom stellt raus      [✓]    │  │
-│ └─────────────────────────────┘ │
-│ Heute dran                      │
-│ ▓▓▓▓▓▓▓▓▓ Staubsaugen  · Ich [✓]│
-│ ▓▓▓▓▓▓▓░░ Bad          · Mia    │
-│ Heute gibt’s: Lasagne  [Kochen] │
-│ Einkauf: 18 offen · Tom bei Aldi│
-│                           (🎤)  │
-└─────────────────────────────────┘
-```
-
----
-
-## 9. Vorgehen nach ISO 9241-210 & Roadmap
-
-1. **Nutzungskontext verstehen**: 5–8 Haushalte (Paar, Familie, WG)
-   interviewen; Tagebuch eine Woche „Wann fällt mir ein, was fehlt?“.
-2. **Anforderungen**: User-Story-Mapping-Workshop mit Haushaltsmitgliedern
-   (Moderationsleitfaden aus dem Rezept-Projekt wiederverwenden), MVP-Linie
-   gemeinsam ziehen.
-3. **Gestaltungslösungen**: Figma-Clickdummy der drei Kernflüsse
-   (Sprache → Liste, Ladenmodus, Aufgabe abhaken).
-4. **Evaluieren**: Think-Aloud im echten Supermarkt; Messgrößen: Zeit bis
-   Artikel erfasst (< 5 s per Sprache), Anteil korrekt einsortierter Artikel
-   (> 90 % nach 2 Wochen), SUS-Fragebogen ≥ 80.
-
-| Release | Umfang |
-|---------|--------|
-| **M1 — Einkauf solo** | Flutter-Projekt nach Doctor-Hub-Vorlage, eine Liste, Abteilungs-Kaskade (Historie + Wörterbuch), Läden + Ladenmodus, Sprach-Eingabe mit Parser, Undo, Backup |
-| **M2 — Aufgaben** | Bereiche, gleitende/feste Aufgaben, Vorlagen, Müllkalender (+ .ics-Import), Tageszusammenfassung, „Heute“-Tab |
-| **M3 — Gemeinsam** | Haushalt per QR, E2E-verschlüsselter Sync-Server (Go), Live-„kauft gerade ein“, Zuweisung/Rotation, Fairness-Ansicht |
-| **M4 — Küche** | Rezepte (schnell, Foto/OCR, Link-Import), Portionen, Kochmodus, Zutaten → Liste, Sammlungen |
-| **M5 — Planen & lernen** | Wochenplan, gelernte Gang-Reihenfolge je Laden, Vorrats-Vorschläge, Widgets, optional Gemma-Fallback, Geofence |
-
----
-
-## 10. Offene Entscheidungen
-
-1. **Sync ab M1 oder erst M3?** Empfehlung: Operationslog ab M1 mitschreiben,
-   Server erst M3 — so ist kein Datenmodell-Umbau nötig.
-2. **Self-hosted vs. betriebener Server** für den Sync (Koffan ist
-   self-hosted; für Familie ohne Technikaffinität evtl. zentral, aber E2E).
-3. **iOS** gleich mit (Doctor Hub hat iOS bereits) — Sprache dort via
-   `SFSpeechRecognizer`.
-4. **Produkt-Wörterbuch**: selbst kuratieren (empfohlen, Lizenz klar) vs.
-   Open Food Facts-Kategorien (ODbL, groß, aber unsauber für Abteilungen).
+- Erinnerungen über Geräte hinweg (Hub-Push, sobald das Protokoll es hat).
+- Wäsche: Programme aus dem Verlauf vorschlagen.
+- KI: Wochenrückblick „Wer hat was gemacht“ als kurzer, freundlicher Text.

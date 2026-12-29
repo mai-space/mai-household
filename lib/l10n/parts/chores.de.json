@@ -131,5 +131,10 @@
       }
     }
   },
-  "wasteDeleteFuture": "Alle künftigen Termine löschen"
+  "wasteDeleteFuture": "Alle künftigen Termine löschen",
+  "fairSplit": "Fair verteilen",
+  "fairSplitAi": "Mit KI vorschlagen",
+  "fairSplitNothing": "Keine wiederkehrenden Aufgaben zum Verteilen.",
+  "fairSplitApplied": "Zuständigkeiten übernommen",
+  "fairSplitApply": "Übernehmen"
 }

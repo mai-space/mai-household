@@ -101,7 +101,7 @@ object WearBridge {
             val id = a.optString("id")
             val at = a.optLong("at")
             if (id.isEmpty() || at <= 0) continue
-            if (kind != WidgetStore.KIND_CHORE && kind != WidgetStore.KIND_SHOP) continue
+            if (kind != WidgetStore.KIND_CHORE) continue
             val key = "$kind|$id"
             val seen = before.optLong(key, 0L)
             if (at > seen) {

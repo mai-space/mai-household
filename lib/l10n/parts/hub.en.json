@@ -1,0 +1,93 @@
+{
+  "hubTitle": "Family server",
+  "hubConnect": "Connect to family server",
+  "hubConnectedTo": "Connected to {server}",
+  "@hubConnectedTo": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "hubIntroShort": "Optional: share with the whole family through your own server",
+  "hubIntro": "With your own family server (Mai Hub) you share chores, bin collection and laundry with every family member — even on the go. Everything is encrypted on the device; the server only sees unreadable data. Without a server the app works just the same, on this device or over Wi-Fi.",
+  "hubStatusError": "Family server unreachable",
+  "hubStatusConnected": "Synced with the family server",
+  "hubSyncing": "Syncing …",
+  "hubWaiting": "Waiting for a family member to grant access",
+  "hubWaitingHint": "As soon as someone in the family opens the app, the keys are shared with you. Until then your data stays on this device.",
+  "hubErrorUnreachable": "Server unreachable. Check the address and your connection.",
+  "hubErrorIncompatible": "No compatible Mai Hub runs at this address.",
+  "hubErrorHandle": "This account name is invalid or already taken.",
+  "hubErrorCode": "The code is wrong or has expired.",
+  "hubErrorFingerprint": "Joined, but the safety code did not match. Please compare it in person.",
+  "hubErrorIdentity": "A family member’s key has changed. Compare the safety code before you keep sharing.",
+  "hubErrorRecovery": "Recovery failed. Check the account name and key.",
+  "hubErrorLink": "The pairing code has expired or was already used.",
+  "hubErrorServer": "The family server reported an error.",
+  "hubScanInvite": "Scan invitation",
+  "hubScanInviteHint": "QR code from a family member or one of your devices",
+  "hubScanJoinHint": "Join another family or pair a device",
+  "hubSetupNew": "Set up a new server",
+  "hubSetupNewHint": "You are the first person on your server (code from the server log)",
+  "hubEnterCode": "Enter invitation code",
+  "hubEnterCodeHint": "Instead of a QR code: address and code by hand",
+  "hubRecover": "Recover account",
+  "hubRecoverHint": "Lost all devices? Use your recovery key",
+  "hubFamily": "Family",
+  "hubInvite": "Invite a family member",
+  "hubInviteHint": "QR code to scan on the other phone",
+  "hubLinkDevice": "Pair another device",
+  "hubLinkDeviceHint": "Connect your tablet or another Mai app to your account",
+  "hubSafety": "Security",
+  "hubFingerprint": "Your safety code",
+  "hubRecoveryCreate": "Create recovery key",
+  "hubRecoveryCreateHint": "Without it, shared data is lost if you lose all devices",
+  "hubDisconnect": "Disconnect",
+  "hubDisconnectHint": "Data stays on this device",
+  "hubDisconnectConfirm": "This device stops syncing with the family server. Your data stays here; everyone else keeps theirs.",
+  "hubFamilyName": "Family name",
+  "hubFamilyNameHint": "e.g. The Examples",
+  "hubInviteShow": "Have the new family member scan this code in the Household app (Family & settings → Family server → Scan invitation). Valid for 3 days, single use.",
+  "hubInviteFingerprint": "Safety code to compare: {code}",
+  "@hubInviteFingerprint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "hubLinkShow": "Scan this code on the other device or in the other Mai app. Valid for 10 minutes.",
+  "hubLinkWarning": "Whoever scans this code gets access to your account. Only use it on your own devices.",
+  "hubRecoveryTitle": "Recovery key",
+  "hubRecoveryText": "Write this key down or print it and keep it safe. It is only shown now.",
+  "hubCopy": "Copy",
+  "hubRecoveryDone": "Saved it",
+  "hubSetupCode": "Setup code",
+  "hubInviteCode": "Invitation code",
+  "hubRecoveryKey": "Recovery key",
+  "hubServer": "Server address",
+  "hubHandle": "Account name",
+  "hubHandleHint": "Lowercase letters, digits, dot or dash",
+  "hubPrivacyNote": "The app only connects to this address. Content is encrypted on the device; the server cannot read it.",
+  "hubJoinTitle": "Join family",
+  "hubJoinFamily": "Join {name}",
+  "@hubJoinFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubJoin": "Join",
+  "hubJoined": "Connected to the family server",
+  "aiTitle": "AI (optional)",
+  "aiEnable": "AI via the family server",
+  "aiEnableHint": "E.g. split chores fairly. Default: off",
+  "aiConsentTitle": "Turn on AI?",
+  "aiConsentText": "For AI suggestions the request (chores, effort, people only as short codes) is sent in plain text to your family server and is not stored there. You decide each time whether to apply a suggestion.",
+  "aiConsentAccept": "Turn on",
+  "aiError": "The AI did not return a usable suggestion right now.",
+  "aiSuggestionHint": "AI suggestion — nothing changes until you tap “Apply”.",
+  "hubErrorInsecure": "The family server must be reachable over HTTPS."
+}

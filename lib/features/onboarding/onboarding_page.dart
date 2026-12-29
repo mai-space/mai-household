@@ -4,13 +4,14 @@ import '../../app/services.dart';
 import '../../data/data_context.dart';
 import '../../data/seed.dart';
 import '../../domain/chores/templates.dart';
-import '../../domain/shopping/departments.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/labels.dart';
 import '../household/backup_section.dart';
+import '../household/household_page.dart' show pickProfileKind, profileKindName;
 import '../household/share_pages.dart';
 
-/// Einrichten in drei kurzen Schritten — antippen statt ausfüllen.
+/// Einrichten in drei kurzen Schritten — antippen statt ausfüllen:
+/// eigener Name, wer noch dazugehört (Profile), welche Aufgaben anfallen.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key, required this.onDone});
 
@@ -24,7 +25,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final _name = TextEditingController();
   final _pages = PageController();
   int _step = 0;
-  final _stores = BuiltinStore.values.toSet();
+  final _others = TextEditingController();
+
+  /// Weitere Personen (Name, Art), angelegt beim Abschluss.
+  final _people = <(String, String)>[];
   late final _templates = {
     for (final t in ChoreTemplate.all)
       if (t.preselected) t.key,
@@ -34,6 +38,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   void dispose() {
     _name.dispose();
+    _others.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -48,7 +53,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _base() async {
     final s = context.services;
-    await seedBuiltins(s.ctx, stores: _stores);
+    await seedBuiltins(s.ctx);
     await s.ctx.setSetting(SettingKeys.myName, _name.text.trim());
     await s.household.setMyName(_name.text.trim());
   }
@@ -59,6 +64,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final s = context.services;
     final l10n = context.l10n;
     await _base();
+    for (final (name, kind) in _people) {
+      await s.household.add(name, kind: kind);
+    }
     for (final t in ChoreTemplate.all) {
       if (!_templates.contains(t.key)) continue;
       await s.chores.addChore(
@@ -98,6 +106,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _addPerson() async {
+    final name = _others.text.trim();
+    if (name.isEmpty) return;
+    final kind = await pickProfileKind(context, 'adult');
+    if (kind == null || !mounted) return;
+    setState(() {
+      _people.add((name, kind));
+      _others.clear();
+    });
   }
 
   @override
@@ -173,26 +192,48 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     padding: const EdgeInsets.all(24),
                     children: [
                       Text(
-                        l10n.onboardingStores,
+                        l10n.onboardingPeople,
                         style: theme.textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 8),
-                      Text(l10n.onboardingStoresHint),
+                      Text(l10n.onboardingPeopleHint),
                       const SizedBox(height: 16),
-                      for (final s in BuiltinStore.values)
-                        CheckboxListTile(
-                          value: _stores.contains(s),
-                          onChanged: (v) => setState(
-                            () => v == true ? _stores.add(s) : _stores.remove(s),
+                      for (final (i, (name, kind)) in _people.indexed)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.person_outline),
+                          title: Text(name),
+                          subtitle: Text(profileKindName(l10n, kind)),
+                          trailing: IconButton(
+                            tooltip: l10n.commonDelete,
+                            icon: const Icon(Icons.close),
+                            onPressed: () =>
+                                setState(() => _people.removeAt(i)),
                           ),
-                          secondary: CircleAvatar(
-                            backgroundColor: Color(s.color),
-                          ),
-                          title: Text(s.label),
                         ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _others,
+                              textCapitalization: TextCapitalization.words,
+                              onSubmitted: (_) => _addPerson(),
+                              decoration: InputDecoration(
+                                labelText: l10n.memberAdd,
+                                hintText: l10n.memberAddHint,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.commonAdd,
+                            icon: const Icon(Icons.person_add_alt),
+                            onPressed: _addPerson,
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       Text(
-                        l10n.onboardingStoresMore,
+                        l10n.onboardingPeopleMore,
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 24),

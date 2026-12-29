@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 
 import '../app/services.dart';
 import '../features/chores/chores_page.dart';
-import '../features/kitchen/kitchen_page.dart';
-import '../features/kitchen/recipe_detail_page.dart';
-import '../features/shopping/shopping_page.dart';
+import '../features/chores/waste_page.dart';
+import '../features/laundry/laundry_page.dart';
 import '../features/today/today_page.dart';
 import '../home_widgets/home_widgets.dart';
 import '../l10n/l10n.dart';
 
-/// Vier Bereiche: Heute · Einkauf · Aufgaben · Küche.
+/// Vier Bereiche: Heute · Aufgaben · Wäsche · Müll.
 ///
-/// Teilen im WLAN läuft nur, solange die App im Vordergrund ist.
+/// Abgleich (Familienserver bzw. WLAN) läuft nur, solange die App im
+/// Vordergrund ist.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -35,6 +35,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       // Erst auf dem Homescreen Abgehaktes eintragen, dann teilen.
       await s.widgets.start().catchError((_) {});
       s.sync.start().catchError((_) {});
+      s.hub.start();
       s.watchForReminders();
       s.scheduleReminders();
     });
@@ -55,27 +56,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           .sync()
           .catchError((_) {})
           .whenComplete(() => s.sync.start().catchError((_) {}));
+      s.hub.start();
     } else if (state == AppLifecycleState.paused) {
       s.sync.stop().catchError((_) {});
+      // Letzte Änderungen noch hochladen, dann ruhen.
+      s.hub.syncNow().catchError((_) {});
+      s.hub.stop();
       s.widgets.publish().catchError((_) {});
     }
   }
 
-  /// Tipp auf ein Homescreen-Widget: passenden Bereich öffnen. Aktionen im
-  /// Einkauf (Eingabe, Sprache) übernimmt die Einkaufsseite selbst.
+  /// Tipp auf ein Homescreen-Widget: passenden Bereich öffnen.
   void _openLink(WidgetLink link) {
     if (!mounted) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
     _open(link.tab);
-    final recipeId = link.recipeId;
-    if (recipeId != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              RecipeDetailPage(recipeId: recipeId, servings: link.servings),
-        ),
-      );
-    }
   }
 
   void _open(int i) => setState(() => _index = i);
@@ -88,9 +83,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         index: _index,
         children: [
           TodayPage(onOpenTab: _open),
-          const ShoppingPage(),
           const ChoresPage(),
-          const KitchenPage(),
+          const LaundryPage(),
+          const WasteTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -103,19 +98,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             label: l10n.tabToday,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.shopping_basket_outlined),
-            selectedIcon: const Icon(Icons.shopping_basket),
-            label: l10n.tabShopping,
-          ),
-          NavigationDestination(
             icon: const Icon(Icons.task_alt_outlined),
             selectedIcon: const Icon(Icons.task_alt),
             label: l10n.tabChores,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: l10n.tabKitchen,
+            icon: const Icon(Icons.local_laundry_service_outlined),
+            selectedIcon: const Icon(Icons.local_laundry_service),
+            label: l10n.tabLaundry,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.delete_outline),
+            selectedIcon: const Icon(Icons.delete),
+            label: l10n.tabWaste,
           ),
         ],
       ),

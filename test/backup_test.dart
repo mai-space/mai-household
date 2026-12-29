@@ -8,9 +8,8 @@ import 'package:mai_backup_format/mai_backup_format.dart';
 import 'package:mai_household/data/app_database.dart';
 import 'package:mai_household/data/connection/connection_io.dart';
 import 'package:mai_household/data/data_context.dart';
-import 'package:mai_household/data/repositories/shopping_repository.dart';
+import 'package:mai_household/data/repositories/chore_repository.dart';
 import 'package:mai_household/data/seed.dart';
-import 'package:mai_household/domain/shopping/voice_parser.dart';
 import 'package:mai_household/services/backup_service.dart';
 import 'package:mai_household/sync/sync_engine.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
@@ -35,13 +34,12 @@ void main() {
   BackupService serviceFor(DataContext ctx) =>
       BackupService(ctx, tempDir: () async => tmp, iterations: 1000);
 
-  Future<Set<String>> openNames(DataContext ctx) async =>
-      (await ShoppingRepository(ctx).openItems()).map((i) => i.name).toSet();
+  Future<Set<String>> openNames(DataContext ctx) => choreNames(ctx);
 
   test('Sicherung → alles ändern → Wiederherstellen bringt Daten zurück', () async {
     final ctx = await testContext(name: 'Alex');
-    final repo = ShoppingRepository(ctx);
-    await repo.addItems([const ParsedItem(name: 'Haferflocken')]);
+    final repo = ChoreRepository(ctx);
+    await addChore(ctx, 'Haferflocken');
     await ctx.setSetting(SettingKeys.summaryMinutes, '450');
     final service = serviceFor(ctx);
 
@@ -51,8 +49,8 @@ void main() {
     expect(String.fromCharCodes(bytes), isNot(contains('Haferflocken')));
     expect(BackupCrypto.looksLikeBackup(bytes), isTrue);
 
-    await repo.delete((await repo.openItems()).single);
-    await repo.addItems([const ParsedItem(name: 'Kaffee')]);
+    await repo.deleteChore((await repo.chores()).single.id);
+    await addChore(ctx, 'Kaffee');
     await ctx.setSetting(SettingKeys.summaryMinutes, '600');
 
     await service.restoreFile(file.path, 'geheim123');
@@ -64,7 +62,7 @@ void main() {
 
   test('neues Gerät übernimmt Person und Haushalt, behält eigene Geräte-ID', () async {
     final old = await testContext(name: 'Alex');
-    await ShoppingRepository(old).addItems([const ParsedItem(name: 'Reis')]);
+    await addChore(old, 'Reis');
     await old.setSetting(SettingKeys.householdKey, 'c2NobMO8c3NlbA==');
     await old.setSetting(SettingKeys.onboarded, '1');
     await old.db
@@ -97,10 +95,10 @@ void main() {
   test('Partner bekommen nach dem Wiederherstellen alles mit', () async {
     final a = await testContext(name: 'Alex');
     final b = await testContext(name: 'Sam');
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Milch')]);
+    await addChore(a, 'Milch');
     final file = await serviceFor(a).createBackupFile('geheim123');
     for (var i = 0; i < 5; i++) {
-      await ShoppingRepository(a).addItems([ParsedItem(name: 'Extra $i')]);
+      await addChore(a, 'Extra $i');
     }
     // B kennt A bis zum heutigen Stand.
     await SyncEngine(b).import(await SyncEngine(a).exportSince(0));
@@ -108,10 +106,10 @@ void main() {
 
     await serviceFor(a).restoreFile(file.path, 'geheim123');
     expect(a.currentSeq, greaterThan(seenByB));
-    await ShoppingRepository(a).addItems([const ParsedItem(name: 'Brot')]);
+    await addChore(a, 'Brot');
 
     final batch = await SyncEngine(a).exportSince(seenByB);
-    final names = {for (final r in batch['shopping_items']!) r['name']};
+    final names = {for (final r in batch['chores']!) r['name']};
     expect(names, containsAll(['Milch', 'Brot']));
     await SyncEngine(b).import(batch);
     expect(await openNames(b), containsAll(['Milch', 'Brot']));
@@ -135,7 +133,7 @@ void main() {
 
     final phone = await open('alt', _keyA);
     await seedBuiltins(phone);
-    await ShoppingRepository(phone).addItems([const ParsedItem(name: 'Äpfel')]);
+    await addChore(phone, 'Äpfel');
     final file = await serviceFor(phone).createBackupFile('geheim123');
     await phone.db.close();
 
@@ -156,7 +154,7 @@ void main() {
     final ctx = await testContext();
     final service = serviceFor(ctx);
     final file = await service.createBackupFile('geheim123');
-    await ShoppingRepository(ctx).addItems([const ParsedItem(name: 'Tee')]);
+    await addChore(ctx, 'Tee');
     await expectLater(
       service.restoreFile(file.path, 'falsch!!!'),
       throwsA(isA<BackupException>()),
@@ -189,6 +187,53 @@ void main() {
     );
     await expectLater(
       serviceFor(ctx).restoreFile(foreign.path, 'geheim123'),
+      throwsA(isA<BackupException>()),
+    );
+    await ctx.db.close();
+  });
+
+  test('Anmeldung beim Familienserver bleibt draußen', () async {
+    final ctx = await testContext();
+    await ctx.setSetting(SettingKeys.hubAccount, '{"geheim":true}');
+    await ctx.setSetting(SettingKeys.hubFamily, 'fam_1');
+    await addChore(ctx, 'Bad putzen');
+    await ctx.db.customStatement('UPDATE chores SET hub_rev = 7, hub_dirty = 0');
+    final file = await serviceFor(ctx).createBackupFile('geheim123');
+
+    final fresh = DataContext(AppDatabase(NativeDatabase.memory()));
+    await fresh.load();
+    await fresh.setSetting(SettingKeys.hubAccount, 'eigenes');
+    await serviceFor(fresh).restoreFile(file.path, 'geheim123');
+    // Eigene Anmeldung bleibt, die aus der Sicherung kommt nicht mit.
+    expect(await fresh.setting(SettingKeys.hubAccount), 'eigenes');
+    expect(await fresh.setting(SettingKeys.hubFamily), isNull);
+    // Alles wird neu zum Server hochgeladen.
+    final row = (await fresh.db.select(fresh.db.chores).get()).single;
+    expect((row.hubRev, row.hubDirty), (0, true));
+    await ctx.db.close();
+    await fresh.db.close();
+  });
+
+  test('Sicherungen der Vorabversion werden abgelehnt', () async {
+    final ctx = await testContext();
+    final snapshot = '${tmp.path}/old.sqlite';
+    await ctx.db.customStatement('VACUUM INTO ?', [snapshot]);
+    sqlite.sqlite3.open(snapshot)
+      ..execute('PRAGMA user_version = 1')
+      ..close();
+    final file = File('${tmp.path}/old.maihh');
+    await file.writeAsBytes(
+      await BackupCrypto.encrypt(
+        BackupArchive.build(
+          database: await File(snapshot).readAsBytes(),
+          manifest: {'app': backupAppId, 'schemaVersion': 1},
+        ),
+        'geheim123',
+        iterations: 1000,
+      ),
+    );
+    await expectLater(
+      serviceFor(ctx).restoreFile(file.path, 'geheim123'),
       throwsA(isA<BackupException>()),
     );
     await ctx.db.close();

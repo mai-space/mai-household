@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mai_hub_client/mai_hub_client.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -8,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../sync/invite.dart';
 import '../../sync/sync_service.dart';
 import '../../widgets/common.dart';
+import '../hub/hub_page.dart';
 
 /// Zeigt den Einladungs-QR-Code. Solange die Seite offen ist, wartet das
 /// Gerät auf das andere Gerät im selben WLAN.
@@ -140,7 +142,26 @@ class _ScanPageState extends State<ScanPage> {
   Future<void> _onDetect(BarcodeCapture capture) async {
     if (_handling) return;
     for (final code in capture.barcodes) {
-      final invite = Invite.tryParse(code.rawValue ?? '');
+      final raw = code.rawValue ?? '';
+      // Familienserver: Einladung oder Kopplung (`maihub:1/…`).
+      final hubLink = HubLink.tryParse(raw);
+      if (hubLink != null) {
+        _handling = true;
+        await _controller.stop();
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        navigator.pop();
+        // Scanner ist zu — weiter im Kontext der Seite darunter.
+        final target = navigator.context;
+        if (!target.mounted) return;
+        if (hubLink is InviteLink) {
+          await joinHubInvite(target, hubLink);
+        } else if (hubLink is DeviceLink) {
+          await linkHubDevice(target, hubLink);
+        }
+        return;
+      }
+      final invite = Invite.tryParse(raw);
       if (invite == null) continue;
       _handling = true;
       await _controller.stop();
@@ -159,8 +180,7 @@ class _ScanPageState extends State<ScanPage> {
         invite.householdId == await ctx.setting(SettingKeys.householdId);
     bool keepMine = true;
     if (!same && mounted) {
-      final hasData = (await services.shopping.openItems()).isNotEmpty ||
-          (await services.chores.chores()).isNotEmpty;
+      final hasData = (await services.chores.chores()).isNotEmpty;
       if (hasData && mounted) {
         final choice = await showDialog<bool>(
           context: context,
@@ -202,7 +222,7 @@ class _ScanPageState extends State<ScanPage> {
       reached = await services.sync.join(invite, keepMine: keepMine);
       // Eigene Person nach dem Verwerfen wieder anlegen.
       final me = await (ctx.db.select(
-        ctx.db.members,
+        ctx.db.profiles,
       )..where((t) => t.id.equals(ctx.memberId))).getSingleOrNull();
       if (me == null || me.deleted) {
         final name = await ctx.setting(SettingKeys.myName) ?? '';

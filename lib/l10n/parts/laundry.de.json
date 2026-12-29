@@ -1,0 +1,66 @@
+{
+  "laundryWashing": "Wäscht noch {minutes} min",
+  "@laundryWashing": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryReadyToHang": "Fertig – aufhängen",
+  "laundryDrying": "Trocknet",
+  "laundryReadyToPutAway": "Trocken – wegräumen",
+  "laundryDone": "Weggeräumt",
+  "laundryEmpty": "Keine Wäsche unterwegs",
+  "laundryEmptyHint": "Starte einen Waschgang — die App erinnert, wenn er fertig ist, und zeigt, wer aufhängt.",
+  "laundryPrograms": "Waschprogramme",
+  "laundryStart": "Waschgang starten",
+  "laundryStartTitle": "Welches Programm?",
+  "laundryDoneToday": "Heute weggeräumt",
+  "laundryHang": "Aufhängen",
+  "laundryPutAway": "Wegräumen",
+  "laundryWho": "Wer kümmert sich?",
+  "laundryDeleted": "„{name}“ gelöscht",
+  "@laundryDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryHangLine": "Aufgehängt (Wäscheständer)",
+  "laundryDryer": "In den Trockner",
+  "laundryMinutes": "{minutes} min",
+  "@laundryMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryUpdated": "„{name}“ weiter",
+  "@laundryUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryStarted": "Gestartet — fertig gegen {time}",
+  "@laundryStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryProgramAdd": "Programm hinzufügen",
+  "laundryProgramMinutes": "Dauer in Minuten",
+  "progQuick": "Kurzprogramm",
+  "progColors": "Buntwäsche 40°",
+  "progWhites": "Weißwäsche 60°",
+  "progDelicate": "Feinwäsche",
+  "progTowels": "Handtücher & Bettwäsche",
+  "progDryer": "Trockner",
+  "progCustom": "Eigenes Programm"
+}

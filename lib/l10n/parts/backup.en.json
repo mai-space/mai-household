@@ -28,5 +28,6 @@
   "backupUnsupported": "Backups are not available here.",
   "backupWrongApp": "This is not a Household backup.",
   "backupContinue": "Continue",
-  "onboardingRestore": "I have a backup"
+  "onboardingRestore": "I have a backup",
+  "backupTooOld": "This backup is from the preview version (with kitchen and shopping) and can no longer be restored."
 }

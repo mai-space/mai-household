@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/app_database.dart';
+import '../data/repositories/household_repository.dart';
 
 /// Farbiger Kreis mit Initiale einer Person.
 class MemberAvatar extends StatelessWidget {
@@ -15,9 +15,7 @@ class MemberAvatar extends StatelessWidget {
     final color = m == null
         ? Theme.of(context).colorScheme.outlineVariant
         : Color(m.color);
-    final initial = m == null || m.name.isEmpty
-        ? '?'
-        : m.name.characters.first.toUpperCase();
+    final initial = m == null ? '?' : m.initials;
     return Container(
       width: size,
       height: size,
@@ -35,29 +33,56 @@ class MemberAvatar extends StatelessWidget {
   }
 }
 
-/// Kleiner farbiger Laden-Hinweis („Rewe“).
-class StoreBadge extends StatelessWidget {
-  const StoreBadge(this.store, {super.key, this.dense = false});
+/// „Für wen?“: Profilwahl als Chips (Alle, ich, weitere Personen).
+class ProfileFilterBar extends StatelessWidget {
+  const ProfileFilterBar({
+    super.key,
+    required this.members,
+    required this.me,
+    required this.selected,
+    required this.allLabel,
+    required this.meLabel,
+    required this.onSelected,
+  });
 
-  final Store store;
-  final bool dense;
+  final List<Member> members;
+  final String me;
+  final String? selected;
+  final String allLabel;
+  final String meLabel;
+  final ValueChanged<String?> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(store.color);
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
-      ),
-      child: Text(
-        store.name,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
+    final ordered = [
+      ...members.where((m) => m.id == me),
+      ...members.where((m) => m.id != me && m.kind != 'pet'),
+    ];
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: ChoiceChip(
+              label: Text(allLabel),
+              selected: selected == null,
+              onSelected: (_) => onSelected(null),
+            ),
+          ),
+          for (final m in ordered)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                avatar: MemberAvatar(m, size: 22),
+                label: Text(m.id == me ? meLabel : m.name),
+                selected: selected == m.id,
+                onSelected: (_) => onSelected(m.id),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -204,6 +229,7 @@ Future<String?> askText(
   String? hint,
   required String confirm,
   required String cancel,
+  TextInputType? keyboardType,
 }) {
   final controller = TextEditingController(text: initial);
   return showDialog<String>(
@@ -213,6 +239,7 @@ Future<String?> askText(
       content: TextField(
         controller: controller,
         autofocus: true,
+        keyboardType: keyboardType,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(hintText: hint),
         onSubmitted: (v) => Navigator.pop(context, v.trim()),

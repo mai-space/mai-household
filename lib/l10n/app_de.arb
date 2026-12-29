@@ -30,24 +30,7 @@
   "backupWrongApp": "Das ist keine Sicherung der Haushalt-App.",
   "backupContinue": "Weiter",
   "onboardingRestore": "Ich habe eine Sicherung",
-  "depProduce": "Obst & Gemüse",
-  "depBakery": "Brot & Backwaren",
-  "depDairy": "Kühlregal",
-  "depMeat": "Fleisch & Wurst",
-  "depFish": "Fisch",
-  "depFrozen": "Tiefkühl",
-  "depPasta": "Nudeln, Reis & Getreide",
-  "depCanned": "Konserven & Fertiges",
-  "depBaking": "Backen",
-  "depSpices": "Gewürze, Öl & Saucen",
-  "depBreakfast": "Frühstück, Kaffee & Tee",
-  "depSweets": "Süßes & Snacks",
-  "depDrinks": "Getränke",
-  "depDrugstore": "Drogerie & Hygiene",
-  "depHousehold": "Haushalt & Putzmittel",
-  "depBaby": "Baby",
-  "depPet": "Tier",
-  "depOther": "Sonstiges",
+  "backupTooOld": "Diese Sicherung stammt aus der Vorabversion (mit Küche und Einkauf) und lässt sich nicht mehr übernehmen.",
   "areaGeneral": "Ganze Wohnung",
   "areaKitchen": "Küche",
   "areaBath": "Bad",
@@ -76,6 +59,8 @@
   "wastePackaging": "Gelber Sack",
   "wasteGlass": "Glas",
   "wasteOther": "Sonstiges",
+  "tplIroning": "Bügeln",
+  "tplLaundryFold": "Wäsche zusammenlegen",
   "choreAdd": "Aufgabe",
   "choreEdit": "Aufgabe bearbeiten",
   "choreAll": "Alle",
@@ -209,6 +194,11 @@
     }
   },
   "wasteDeleteFuture": "Alle künftigen Termine löschen",
+  "fairSplit": "Fair verteilen",
+  "fairSplitAi": "Mit KI vorschlagen",
+  "fairSplitNothing": "Keine wiederkehrenden Aufgaben zum Verteilen.",
+  "fairSplitApplied": "Zuständigkeiten übernommen",
+  "fairSplitApply": "Übernehmen",
   "appTitle": "Haushalt",
   "commonAdd": "Hinzufügen",
   "commonCancel": "Abbrechen",
@@ -219,16 +209,16 @@
   "commonSave": "Speichern",
   "commonUndo": "Rückgängig",
   "tabToday": "Heute",
-  "tabShopping": "Einkauf",
   "tabChores": "Aufgaben",
-  "tabKitchen": "Küche",
   "commonRetry": "Erneut versuchen",
   "commonUnderstood": "Verstanden",
   "keyUnavailableTitle": "Daten gerade nicht lesbar",
   "keyUnavailableText": "Der Schlüssel deiner verschlüsselten Daten ist gerade nicht erreichbar. Deine Daten sind sicher — versuch es gleich noch einmal oder starte das Gerät neu.",
   "unreadableTitle": "Alte Daten nicht lesbar",
   "unreadableText": "Deine bisherigen Daten ließen sich auf diesem Gerät nicht mehr entschlüsseln und wurden beiseitegelegt. Teilst du den Haushalt mit anderen Geräten, kommen die gemeinsamen Listen beim nächsten Abgleich zurück.",
-  "householdTitle": "Haushalt",
+  "tabLaundry": "Wäsche",
+  "tabWaste": "Müll",
+  "householdTitle": "Familie & Einstellungen",
   "householdPeople": "Personen",
   "memberMe": "{name} (ich)",
   "@memberMe": {
@@ -243,8 +233,8 @@
   "memberPaused": "Pausiert (z. B. Urlaub)",
   "memberPausedHint": "Wird bei „Reihum“ übersprungen",
   "memberRemove": "Aus dem Haushalt entfernen",
-  "householdSharing": "Teilen im WLAN",
-  "householdSharingIntro": "Ohne Konto und ohne Cloud: Geräte im selben WLAN gleichen sich direkt und verschlüsselt ab, solange die App offen ist.",
+  "householdSharing": "Ohne Server: im WLAN teilen",
+  "householdSharingIntro": "Ohne Konto und ohne Server: Geräte im selben WLAN gleichen sich direkt und verschlüsselt ab, solange die App offen ist.",
   "householdLeave": "Haushalt verlassen",
   "householdLeaveHint": "Daten bleiben auf diesem Gerät, Teilen endet",
   "householdLeaveConfirm": "Dieses Gerät gleicht danach nicht mehr mit den anderen ab. Die Einträge bleiben hier als eigene Kopie erhalten.",
@@ -255,7 +245,7 @@
   "remindersSummary": "Tageszusammenfassung",
   "remindersWaste": "Müll-Erinnerung (Vorabend)",
   "householdAbout": "Über die App",
-  "householdPrivacy": "Alle Daten bleiben auf euren Geräten. Kein Konto, kein Server, keine Werbung. Geteilt wird nur direkt zwischen euren Geräten im selben WLAN, verschlüsselt mit einem Schlüssel aus dem QR-Code.",
+  "householdPrivacy": "Alle Daten bleiben auf euren Geräten. Kein Konto nötig, keine Werbung, keine Analyse. Geteilt wird nur, wenn ihr es einschaltet: direkt im WLAN oder Ende-zu-Ende-verschlüsselt über euren eigenen Familienserver.",
   "shareInviteTitle": "Gerät hinzufügen",
   "shareInviteSubtitle": "QR-Code zeigen",
   "shareInviteIntro": "Öffne die App auf dem anderen Handy, wähle „QR-Code scannen“ und halte es hierauf. Beide Geräte müssen im selben WLAN sein.",
@@ -326,309 +316,176 @@
   "syncDevice": "Gerät",
   "syncLive": "Live mit anderen Geräten",
   "onboardingWelcome": "Willkommen zu Hause",
-  "onboardingIntro": "Einkaufsliste, Haushaltsaufgaben und euer Rezeptbuch — an einem Ort, ohne Konto, alles bleibt bei euch.",
+  "onboardingIntro": "Aufgaben, Müllkalender und Wäsche — fair verteilt in der Familie, ohne Konto, alles bleibt bei euch.",
   "onboardingName": "Wie heißt du?",
   "onboardingStart": "Neuen Haushalt einrichten",
   "onboardingJoin": "Bestehendem Haushalt beitreten",
-  "onboardingJoinHint": "Jemand aus deinem Haushalt nutzt die App schon? Dann scanne den QR-Code von dessen Gerät.",
-  "onboardingStores": "Wo kauft ihr ein?",
-  "onboardingStoresHint": "Artikel lassen sich einem Laden zuordnen; im Laden siehst du sie in Gang-Reihenfolge.",
-  "onboardingStoresMore": "Weitere Läden kannst du später hinzufügen.",
+  "onboardingJoinHint": "Jemand aus deiner Familie nutzt die App schon? Dann scanne den QR-Code von dessen Gerät (Familienserver oder WLAN).",
   "onboardingChores": "Was fällt bei euch an?",
   "onboardingChoresHint": "Antippen, was passt. Intervalle lassen sich später ändern.",
   "onboardingFinish": "Los geht’s",
-  "kitchenRecipes": "Rezepte",
-  "kitchenPlan": "Wochenplan",
-  "recipeAdd": "Rezept",
-  "recipeEdit": "Rezept bearbeiten",
-  "recipeAll": "Alle",
-  "recipeFavorites": "Lieblinge",
-  "recipeFavorite": "Liebling",
-  "recipeNewCollection": "Sammlung",
-  "recipeSearch": "Rezept oder Zutat suchen",
-  "recipeEmptyTitle": "Euer Rezeptbuch",
-  "recipeEmptyMessage": "Schreib eure Lieblingsrezepte auf — oder füge ein ganzes Rezept als Text ein. Familiengeschichten passen auch dazu.",
-  "recipeNoMatch": "Nichts gefunden",
-  "recipeServings": "{count, plural, =1{1 Portion} other{{count} Portionen}}",
-  "@recipeServings": {
+  "onboardingPeople": "Wer gehört dazu?",
+  "onboardingPeopleHint": "Lege die Personen an, auf die ihr Aufgaben verteilt — auch Kinder ohne eigenes Handy.",
+  "onboardingPeopleMore": "Mit Familienserver kommen die Profile der anderen Mai-Apps automatisch dazu.",
+  "profileKind": "Art",
+  "profileAdult": "Erwachsen",
+  "profileChild": "Kind",
+  "profilePet": "Haustier",
+  "hubTitle": "Familienserver",
+  "hubConnect": "Mit Familienserver verbinden",
+  "hubConnectedTo": "Verbunden mit {server}",
+  "@hubConnectedTo": {
     "placeholders": {
-      "count": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "hubIntroShort": "Optional: über euren eigenen Server mit der ganzen Familie teilen",
+  "hubIntro": "Mit einem eigenen Familienserver (Mai Hub) teilt ihr Aufgaben, Müllkalender und Wäsche mit allen Familienmitgliedern — auch unterwegs. Alles wird auf dem Gerät verschlüsselt; der Server sieht nur unlesbare Daten. Ohne Server funktioniert die App genauso, nur eben auf diesem Gerät bzw. im WLAN.",
+  "hubStatusError": "Familienserver nicht erreichbar",
+  "hubStatusConnected": "Mit dem Familienserver abgeglichen",
+  "hubSyncing": "Gleicht ab …",
+  "hubWaiting": "Warte auf Freigabe durch ein Familienmitglied",
+  "hubWaitingHint": "Sobald jemand aus der Familie die App öffnet, werden die Schlüssel für dich freigegeben. Bis dahin bleiben deine Daten auf diesem Gerät.",
+  "hubErrorUnreachable": "Server nicht erreichbar. Adresse und Internetverbindung prüfen.",
+  "hubErrorIncompatible": "Unter dieser Adresse läuft kein passender Mai Hub.",
+  "hubErrorHandle": "Dieser Kontoname ist ungültig oder schon vergeben.",
+  "hubErrorCode": "Der Code stimmt nicht oder ist abgelaufen.",
+  "hubErrorFingerprint": "Beigetreten, aber der Sicherheitscode passte nicht. Vergleicht ihn bitte persönlich.",
+  "hubErrorIdentity": "Der Schlüssel eines Familienmitglieds hat sich geändert. Bitte den Sicherheitscode vergleichen, bevor ihr weiter teilt.",
+  "hubErrorRecovery": "Wiederherstellung fehlgeschlagen. Kontoname und Schlüssel prüfen.",
+  "hubErrorLink": "Der Kopplungs-Code ist abgelaufen oder wurde schon benutzt.",
+  "hubErrorServer": "Der Familienserver hat einen Fehler gemeldet.",
+  "hubScanInvite": "Einladung scannen",
+  "hubScanInviteHint": "QR-Code eines Familienmitglieds oder eines eigenen Geräts",
+  "hubScanJoinHint": "Einer weiteren Familie beitreten oder Gerät koppeln",
+  "hubSetupNew": "Neuen Server einrichten",
+  "hubSetupNewHint": "Du bist die erste Person auf eurem Server (Code aus dem Server-Log)",
+  "hubEnterCode": "Einladungscode eingeben",
+  "hubEnterCodeHint": "Statt QR-Code: Adresse und Code von Hand",
+  "hubRecover": "Konto wiederherstellen",
+  "hubRecoverHint": "Alle Geräte verloren? Mit dem Wiederherstellungsschlüssel",
+  "hubFamily": "Familie",
+  "hubInvite": "Familienmitglied einladen",
+  "hubInviteHint": "QR-Code zum Scannen auf dem anderen Handy",
+  "hubLinkDevice": "Weiteres Gerät koppeln",
+  "hubLinkDeviceHint": "Eigenes Tablet oder eine andere Mai-App mit deinem Konto verbinden",
+  "hubSafety": "Sicherheit",
+  "hubFingerprint": "Dein Sicherheitscode",
+  "hubRecoveryCreate": "Wiederherstellungsschlüssel erstellen",
+  "hubRecoveryCreateHint": "Ohne ihn sind bei Verlust aller Geräte die geteilten Daten weg",
+  "hubDisconnect": "Verbindung trennen",
+  "hubDisconnectHint": "Daten bleiben auf diesem Gerät",
+  "hubDisconnectConfirm": "Dieses Gerät gleicht danach nicht mehr mit dem Familienserver ab. Deine Daten bleiben hier; die der anderen auch bei ihnen.",
+  "hubFamilyName": "Name der Familie",
+  "hubFamilyNameHint": "z. B. Familie Beispiel",
+  "hubInviteShow": "Lass das neue Familienmitglied diesen Code in der Haushalt-App scannen (Familie & Einstellungen → Familienserver → Einladung scannen). Gültig 3 Tage, einmal verwendbar.",
+  "hubInviteFingerprint": "Sicherheitscode zum Vergleichen: {code}",
+  "@hubInviteFingerprint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "hubLinkShow": "Scanne diesen Code auf dem anderen Gerät oder in der anderen Mai-App. Gültig 10 Minuten.",
+  "hubLinkWarning": "Wer diesen Code scannt, bekommt Zugriff auf dein Konto. Nur auf eigenen Geräten verwenden.",
+  "hubRecoveryTitle": "Wiederherstellungsschlüssel",
+  "hubRecoveryText": "Schreib diesen Schlüssel auf oder drucke ihn aus und bewahre ihn sicher auf. Er wird nur jetzt angezeigt.",
+  "hubCopy": "Kopieren",
+  "hubRecoveryDone": "Notiert",
+  "hubSetupCode": "Einrichtungscode",
+  "hubInviteCode": "Einladungscode",
+  "hubRecoveryKey": "Wiederherstellungsschlüssel",
+  "hubServer": "Adresse des Servers",
+  "hubHandle": "Kontoname",
+  "hubHandleHint": "Kleinbuchstaben, Ziffern, Punkt oder Bindestrich",
+  "hubPrivacyNote": "Die App verbindet sich nur mit dieser Adresse. Inhalte werden auf dem Gerät verschlüsselt; der Server kann sie nicht lesen.",
+  "hubJoinTitle": "Familie beitreten",
+  "hubJoinFamily": "{name} beitreten",
+  "@hubJoinFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubJoin": "Beitreten",
+  "hubJoined": "Mit dem Familienserver verbunden",
+  "aiTitle": "KI (optional)",
+  "aiEnable": "KI über den Familienserver",
+  "aiEnableHint": "Z. B. Aufgaben fair verteilen. Standard: aus",
+  "aiConsentTitle": "KI einschalten?",
+  "aiConsentText": "Für KI-Vorschläge geht die Anfrage (Aufgaben, Aufwand, Personen nur als Kürzel) im Klartext an euren Familienserver und wird dort nicht gespeichert. Du entscheidest jedes Mal, ob du einen Vorschlag übernimmst.",
+  "aiConsentAccept": "Einschalten",
+  "aiError": "Die KI hat gerade keinen brauchbaren Vorschlag geliefert.",
+  "aiSuggestionHint": "Vorschlag der KI — erst nach „Übernehmen“ ändert sich etwas.",
+  "hubErrorInsecure": "Der Familienserver muss über HTTPS erreichbar sein.",
+  "laundryWashing": "Wäscht noch {minutes} min",
+  "@laundryWashing": {
+    "placeholders": {
+      "minutes": {
         "type": "int"
       }
     }
   },
-  "recipeServingsLabel": "Portionen",
-  "recipeMinutes": "{count} min",
-  "@recipeMinutes": {
+  "laundryReadyToHang": "Fertig – aufhängen",
+  "laundryDrying": "Trocknet",
+  "laundryReadyToPutAway": "Trocken – wegräumen",
+  "laundryDone": "Weggeräumt",
+  "laundryEmpty": "Keine Wäsche unterwegs",
+  "laundryEmptyHint": "Starte einen Waschgang — die App erinnert, wenn er fertig ist, und zeigt, wer aufhängt.",
+  "laundryPrograms": "Waschprogramme",
+  "laundryStart": "Waschgang starten",
+  "laundryStartTitle": "Welches Programm?",
+  "laundryDoneToday": "Heute weggeräumt",
+  "laundryHang": "Aufhängen",
+  "laundryPutAway": "Wegräumen",
+  "laundryWho": "Wer kümmert sich?",
+  "laundryDeleted": "„{name}“ gelöscht",
+  "@laundryDeleted": {
     "placeholders": {
-      "count": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryHangLine": "Aufgehängt (Wäscheständer)",
+  "laundryDryer": "In den Trockner",
+  "laundryMinutes": "{minutes} min",
+  "@laundryMinutes": {
+    "placeholders": {
+      "minutes": {
         "type": "int"
       }
     }
   },
-  "recipeTitle": "Name des Gerichts",
-  "recipeNeedsTitle": "Bitte gib dem Rezept einen Namen.",
-  "recipeIngredients": "Zutaten",
-  "recipeIngredientsHint": "Eine pro Zeile, in der Reihenfolge der Verwendung:\n200 g Mehl\n2 Eier\nFür die Soße:",
-  "recipeSteps": "Zubereitung",
-  "recipeStepsHint": "Schritte durch eine Leerzeile trennen. Zeiten wie „20 Minuten“ werden im Kochmodus zum Timer.",
-  "recipeMoreDetails": "Mehr Details (Zeiten, Tipps, Geschichte …)",
-  "recipePrep": "Vorbereiten",
-  "recipeCook": "Kochen",
-  "recipeRest": "Ruhen",
-  "recipeEasy": "Leicht",
-  "recipeMedium": "Mittel",
-  "recipeHard": "Anspruchsvoll",
-  "recipeTags": "Schlagworte",
-  "recipeTagsHint": "z. B. vegetarisch, Sommer, italienisch",
-  "recipeTips": "Tipps & Tricks",
-  "recipeStory": "Geschichte zum Rezept",
-  "recipeStoryHint": "Woran erinnert euch das Gericht? Von wem stammt es?",
-  "recipeSource": "Quelle",
-  "recipeSourceLabel": "Quelle: {name}",
-  "@recipeSourceLabel": {
+  "laundryUpdated": "„{name}“ weiter",
+  "@laundryUpdated": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "recipePasteTitle": "Ganzes Rezept einfügen",
-  "recipePasteHint": "Text einfügen — Zutaten und Zubereitung werden automatisch erkannt.",
-  "recipePasteApply": "Übernehmen",
-  "recipeGone": "Dieses Rezept gibt es nicht mehr.",
-  "recipeDeleted": "„{name}“ gelöscht",
-  "@recipeDeleted": {
+  "laundryStarted": "Gestartet — fertig gegen {time}",
+  "@laundryStarted": {
     "placeholders": {
-      "name": {
+      "time": {
         "type": "String"
       }
     }
   },
-  "recipePlan": "Im Wochenplan einplanen",
-  "recipeToList": "Einkaufen",
-  "recipeCookNow": "Kochen",
-  "recipeToListTitle": "Was fehlt euch?",
-  "recipeToListHint": "Abhaken, was ihr schon da habt. Gleiche Artikel auf der Liste werden zusammengeführt.",
-  "recipeToListConfirm": "{count, plural, =1{1 Zutat auf die Liste} other{{count} Zutaten auf die Liste}}",
-  "@recipeToListConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "cookStep": "Schritt",
-  "cookStepOf": "{a} / {b}",
-  "@cookStepOf": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      }
-    }
-  },
-  "cookBack": "Zurück",
-  "cookNext": "Weiter",
-  "cookFinish": "Guten Appetit!",
-  "planAdd": "Gericht einplanen",
-  "planAdded": "„{name}“ eingeplant",
-  "@planAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planFreeText": "„{name}“ eintragen",
-  "@planFreeText": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPickHint": "Rezept suchen oder z. B. „Pizza bestellen“",
-  "planToday": "Heute",
-  "planWeekToList": "Zutaten der Woche einkaufen",
-  "planWeekSource": "Wochenplan",
-  "planNothingToBuy": "In dieser Woche sind keine Rezepte eingeplant.",
-  "shopAddHint": "Was fehlt? z. B. „2 l Milch, Eier“",
-  "shopVoiceTooltip": "Per Sprache hinzufügen",
-  "shopAdded": "{count, plural, =0{Nichts hinzugefügt} =1{1 Artikel auf der Liste} other{{count} Artikel auf der Liste}}",
-  "@shopAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shopAddedNames": "Auf der Liste: {name}",
-  "@shopAddedNames": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopAllStores": "Alle",
-  "shopAmount": "Menge",
-  "shopUnit": "Einheit",
-  "shopNote": "Notiz",
-  "shopItemName": "Artikel",
-  "shopAnyStore": "Egal wo",
-  "shopWhere": "Wo kaufen?",
-  "shopUsuallyAt": "Meist bei {name} gekauft",
-  "@shopUsuallyAt": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopDepartment": "Abteilung",
-  "shopDepartmentHint": "Wird für diesen Artikel gemerkt — auch auf den anderen Geräten.",
-  "shopStaple": "Immer da haben",
-  "shopStapleHint": "Erscheint als Vorschlag, wenn es länger nicht gekauft wurde.",
-  "shopDeleted": "„{name}“ gelöscht",
-  "@shopDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopFor": "für {name}",
-  "@shopFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopManageStores": "Läden & Gänge",
-  "shopClearDone": "Erledigte entfernen",
-  "shopCleared": "{count, plural, =0{Nichts zu entfernen} =1{1 erledigter Artikel entfernt} other{{count} erledigte Artikel entfernt}}",
-  "@shopCleared": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shopGoShopping": "Einkaufen",
-  "shopGoShoppingAt": "Einkaufen bei {name}",
-  "@shopGoShoppingAt": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopWhichStore": "Wo kaufst du ein?",
-  "shopEmptyTitle": "Alles da!",
-  "shopEmptyMessage": "Tippe oben, was fehlt — oder sag es einfach: „Milch, Eier und Spülmittel bei Rewe“.",
-  "shopVoiceButton": "Sprechen",
-  "shopVoiceTitle": "Was fehlt?",
-  "shopVoiceHint": "Zum Beispiel: „Zwei Liter Milch, Eier und Spülmittel bei Rewe“",
-  "shopOtherHint": "Tippe auf ⋯ und wähle eine Abteilung — die App merkt es sich.",
-  "shopDoneSection": "Erledigt ({count})",
-  "@shopDoneSection": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shopRestock": "Bald wieder nötig:",
-  "shopNotFoundAt": "Gab’s nicht bei {name}",
-  "@shopNotFoundAt": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shopLastStore": "letztem Laden",
-  "storeModeTitle": "Bei {name}",
-  "@storeModeTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storeModeDone": "Fertig",
-  "storeModeAllDone": "Alles im Wagen!",
-  "storeModeNotFound": "Gab’s nicht",
-  "storeModeCart": "Im Wagen ({count})",
-  "@storeModeCart": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storeModeLeft": "{count, plural, =1{1 Artikel ist noch offen.} other{{count} Artikel sind noch offen.}}",
-  "@storeModeLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storeModeMoveTo": "Für {name} vormerken",
-  "@storeModeMoveTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storeModeKeep": "Auf der Liste lassen",
-  "storesAdd": "Laden hinzufügen",
-  "storesAddHint": "z. B. Lidl, Edeka, dm, Wochenmarkt",
-  "storesIntro": "Halte gedrückt und ziehe, um die Reihenfolge zu ändern. Tippe auf einen Laden für Name, Farbe und Gänge.",
-  "storesOpen": "{count} offen",
-  "@storesOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storesDeleted": "{name} gelöscht",
-  "@storesDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storesAisles": "Gang-Reihenfolge",
-  "storesAislesHint": "Lernt beim Einkaufen von selbst mit. Hier kannst du sie auch selbst ziehen.",
-  "storesAislesOf": "Gänge bei {name}",
-  "@storesAislesOf": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storesDepartments": "Abteilungen",
-  "storesDepartmentsHint": "Reihenfolge der Ansicht „Alle“. Eigene Abteilungen mit +.",
-  "storesAddDepartment": "Abteilung hinzufügen",
-  "voiceListening": "Ich höre zu …",
-  "voiceStarting": "Einen Moment …",
-  "voiceUnavailable": "Spracherkennung ist auf diesem Gerät nicht verfügbar. Tippe es einfach:",
-  "voiceError": "Das hat nicht geklappt. Nochmal versuchen oder tippen:",
-  "voiceTypeInstead": "Milch, Eier, Brot …",
-  "voiceRetry": "Nochmal",
-  "voiceDone": "Fertig",
-  "voiceNothing": "Ich habe keinen Artikel verstanden.",
-  "voiceNothingHeard": "Nichts gehört. Tippe aufs Mikrofon und sprich.",
+  "laundryProgramAdd": "Programm hinzufügen",
+  "laundryProgramMinutes": "Dauer in Minuten",
+  "progQuick": "Kurzprogramm",
+  "progColors": "Buntwäsche 40°",
+  "progWhites": "Weißwäsche 60°",
+  "progDelicate": "Feinwäsche",
+  "progTowels": "Handtücher & Bettwäsche",
+  "progDryer": "Trockner",
+  "progCustom": "Eigenes Programm",
   "todayMorning": "Guten Morgen, {name}",
   "@todayMorning": {
     "placeholders": {
@@ -653,19 +510,9 @@
       }
     }
   },
-  "todayMeal": "Heute gibt’s",
   "todayChores": "Heute dran",
   "todayAll": "Alle",
   "todayNothingDue": "Nichts Dringendes — genießt den Tag.",
-  "todayShoppingEmpty": "Einkaufsliste ist leer",
-  "todayShoppingOpen": "{count, plural, =1{1 Artikel auf der Liste} other{{count} Artikel auf der Liste}}",
-  "@todayShoppingOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reminderChannel": "Haushalt",
   "reminderChoresTitle": "{count, plural, =1{Heute dran: 1 Aufgabe} other{Heute dran: {count} Aufgaben}}",
   "@reminderChoresTitle": {
@@ -676,8 +523,10 @@
     }
   },
   "reminderWasteTitle": "Morgen ist Abholung",
+  "reminderLaundryWashed": "Wäsche ist fertig – aufhängen",
+  "reminderLaundryDry": "Wäsche ist trocken – wegräumen",
   "widgetOverdue": "überfällig",
-  "widgetMealsTitle": "Essensplan",
-  "widgetMealsEmpty": "Noch nichts geplant",
-  "widgetTomorrow": "Morgen"
+  "widgetTomorrow": "Morgen",
+  "widgetLaundryWashingUntil": "Wäscht bis %s",
+  "widgetLaundryDryingUntil": "Trocknet bis %s"
 }

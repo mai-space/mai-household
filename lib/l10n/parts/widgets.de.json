@@ -1,6 +1,6 @@
 {
   "widgetOverdue": "überfällig",
-  "widgetMealsTitle": "Essensplan",
-  "widgetMealsEmpty": "Noch nichts geplant",
-  "widgetTomorrow": "Morgen"
+  "widgetTomorrow": "Morgen",
+  "widgetLaundryWashingUntil": "Wäscht bis %s",
+  "widgetLaundryDryingUntil": "Trocknet bis %s"
 }

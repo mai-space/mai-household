@@ -12,6 +12,33 @@ import '../../services/reminders.dart';
 import '../../widgets/common.dart';
 import 'chores_page.dart';
 
+/// Müll als eigener Reiter (mit eigenen Live-Daten).
+class WasteTab extends StatefulWidget {
+  const WasteTab({super.key});
+
+  @override
+  State<WasteTab> createState() => _WasteTabState();
+}
+
+class _WasteTabState extends State<WasteTab> {
+  ChoreData? _data;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _data ??= ChoreData(context.services);
+  }
+
+  @override
+  void dispose() {
+    _data?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => WastePage(data: _data!);
+}
+
 /// Müllabfuhr: Termine je Tonne, Import des kommunalen Abfallkalenders.
 class WastePage extends StatefulWidget {
   const WastePage({super.key, required this.data});

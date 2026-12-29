@@ -16,7 +16,6 @@ object WidgetStore {
     private const val KEY_SNAPSHOT = "snapshot"
     private const val KEY_PENDING = "pending"
 
-    const val KIND_SHOP = "shop"
     const val KIND_CHORE = "chore"
 
     private fun prefs(context: Context) =

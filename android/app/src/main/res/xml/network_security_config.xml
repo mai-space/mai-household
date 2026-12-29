@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: Familienserver nur über HTTPS (Mai Hub CLIENT-GUIDE). Das
+     Teilen im WLAN nutzt eigene Sockets und ist davon nicht betroffen. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

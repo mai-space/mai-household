@@ -1,22 +1,4 @@
 {
-  "depProduce": "Obst & Gemüse",
-  "depBakery": "Brot & Backwaren",
-  "depDairy": "Kühlregal",
-  "depMeat": "Fleisch & Wurst",
-  "depFish": "Fisch",
-  "depFrozen": "Tiefkühl",
-  "depPasta": "Nudeln, Reis & Getreide",
-  "depCanned": "Konserven & Fertiges",
-  "depBaking": "Backen",
-  "depSpices": "Gewürze, Öl & Saucen",
-  "depBreakfast": "Frühstück, Kaffee & Tee",
-  "depSweets": "Süßes & Snacks",
-  "depDrinks": "Getränke",
-  "depDrugstore": "Drogerie & Hygiene",
-  "depHousehold": "Haushalt & Putzmittel",
-  "depBaby": "Baby",
-  "depPet": "Tier",
-  "depOther": "Sonstiges",
   "areaGeneral": "Ganze Wohnung",
   "areaKitchen": "Küche",
   "areaBath": "Bad",
@@ -44,5 +26,7 @@
   "wastePaper": "Papier",
   "wastePackaging": "Gelber Sack",
   "wasteGlass": "Glas",
-  "wasteOther": "Sonstiges"
+  "wasteOther": "Sonstiges",
+  "tplIroning": "Bügeln",
+  "tplLaundryFold": "Wäsche zusammenlegen"
 }

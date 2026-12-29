@@ -1,0 +1,66 @@
+{
+  "laundryWashing": "Washing, {minutes} min left",
+  "@laundryWashing": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryReadyToHang": "Done – hang it up",
+  "laundryDrying": "Drying",
+  "laundryReadyToPutAway": "Dry – put it away",
+  "laundryDone": "Put away",
+  "laundryEmpty": "No laundry in progress",
+  "laundryEmptyHint": "Start a load — the app reminds you when it is done and shows who hangs it up.",
+  "laundryPrograms": "Wash programs",
+  "laundryStart": "Start a load",
+  "laundryStartTitle": "Which program?",
+  "laundryDoneToday": "Put away today",
+  "laundryHang": "Hang up",
+  "laundryPutAway": "Put away",
+  "laundryWho": "Who takes care of it?",
+  "laundryDeleted": "“{name}” deleted",
+  "@laundryDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryHangLine": "Hung up (drying rack)",
+  "laundryDryer": "Into the dryer",
+  "laundryMinutes": "{minutes} min",
+  "@laundryMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryUpdated": "“{name}” moved on",
+  "@laundryUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryStarted": "Started — done around {time}",
+  "@laundryStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryProgramAdd": "Add program",
+  "laundryProgramMinutes": "Duration in minutes",
+  "progQuick": "Quick wash",
+  "progColors": "Colors 40°",
+  "progWhites": "Whites 60°",
+  "progDelicate": "Delicates",
+  "progTowels": "Towels & bedding",
+  "progDryer": "Dryer",
+  "progCustom": "Custom program"
+}

@@ -65,6 +65,11 @@ class BackupService {
       await _db.customStatement('ATTACH DATABASE ? AS snap', [snapshot]);
       try {
         await _db.customStatement("PRAGMA snap.rekey = ''");
+        // Anmeldestand beim Familienserver gehört nie in eine Sicherung.
+        await _db.customStatement(
+          "DELETE FROM snap.local_settings WHERE key LIKE 'hub\\_%' ESCAPE '\\'",
+        );
+        await _db.customStatement('DELETE FROM snap.hub_state');
       } finally {
         await _db.customStatement('DETACH DATABASE snap');
       }
@@ -133,6 +138,10 @@ class BackupService {
     if (version > _db.schemaVersion) {
       throw BackupException(AppLocale.strings.backupTooNew);
     }
+    // Version 1 (Vorabversion mit Küche/Einkauf) wird nicht übernommen.
+    if (version < 2) {
+      throw BackupException(AppLocale.strings.backupTooOld);
+    }
     final snapshot = AppDatabase(NativeDatabase(File(path)));
     try {
       await snapshot.customSelect('SELECT 1').get(); // öffnet + migriert
@@ -165,21 +174,29 @@ class BackupService {
               'INSERT INTO main."$name" ($columns) '
               'SELECT $columns FROM bk."$name"',
             );
+            // Neu nummerieren und für den Familienserver neu hochladen.
+            // `updated_at` bleibt, darum greift der Auslöser nicht.
             await _db.customStatement(
-              'UPDATE main."$name" SET seq = seq + ?',
+              'UPDATE main."$name" SET seq = seq + ?, hub_rev = 0, '
+              'hub_dirty = CASE WHEN updated_at > 1 THEN 1 ELSE 0 END',
               [base],
             );
           } else if (name == 'local_settings') {
-            // Die Geräte-ID gehört zu diesem Gerät, nicht zur Sicherung.
+            // Geräte-ID und Anmeldung beim Familienserver gehören zu diesem
+            // Gerät, nicht zur Sicherung.
+            const local = "key = ? OR key LIKE 'hub\\_%' ESCAPE '\\'";
             await _db.customStatement(
-              'DELETE FROM main.local_settings WHERE key <> ?',
+              'DELETE FROM main.local_settings WHERE NOT ($local)',
               [SettingKeys.deviceId],
             );
             await _db.customStatement(
               'INSERT INTO main.local_settings ($columns) '
-              'SELECT $columns FROM bk.local_settings WHERE key <> ?',
+              'SELECT $columns FROM bk.local_settings WHERE NOT ($local)',
               [SettingKeys.deviceId],
             );
+          } else if (name == 'hub_state') {
+            // Alles neu mit dem Familienserver abgleichen.
+            await _db.customStatement('DELETE FROM main.hub_state');
           } else if (name == 'peers') {
             // Sync-Stand neu beginnen: alles einmal vollständig abgleichen.
             await _db.customStatement('DELETE FROM main.peers');

@@ -73,8 +73,8 @@ Future<String?> readNote(AppDatabase db) async {
   return note;
 }
 
-Future<int> departmentCount(AppDatabase db) async {
-  final n = await db.departments.count().getSingle();
+Future<int> areaCount(AppDatabase db) async {
+  final n = await db.areas.count().getSingle();
   await db.close();
   return n;
 }
@@ -119,7 +119,7 @@ void main() {
 
   test('existing plaintext database is migrated, backup removed', () async {
     await writeData(openPlain(path), 'aus Version 1');
-    final departments = await departmentCount(openPlain(path));
+    final areas = await areaCount(openPlain(path));
     expect(isPlaintext(path), isTrue);
 
     final (key, status) = await prepareDatabase(path, FakeKeys(_keyA));
@@ -135,7 +135,7 @@ void main() {
     expect(leftovers(), isEmpty);
 
     expect(await readNote(openEncrypted(path, key!)), 'aus Version 1');
-    expect(await departmentCount(openEncrypted(path, key)), departments);
+    expect(await areaCount(openEncrypted(path, key)), areas);
 
     // Zweiter Start: nichts mehr zu tun.
     final before = File(path).readAsBytesSync();

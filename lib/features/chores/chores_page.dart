@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import '../../app/services.dart';
 import '../../data/app_database.dart';
 import '../../data/repositories/chore_repository.dart';
+import '../../data/repositories/household_repository.dart';
 import '../../domain/chores/schedule.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/common.dart';
 import '../../widgets/labels.dart';
 import 'chore_form_page.dart';
 import 'fairness_page.dart';
-import 'waste_page.dart';
+import 'waste_page.dart' show WasteSoonCard;
 
 /// Live-Daten für Aufgaben-Ansichten.
 class ChoreData extends ChangeNotifier {
@@ -74,7 +75,9 @@ class ChoresPage extends StatefulWidget {
 
 class _ChoresPageState extends State<ChoresPage> {
   ChoreData? _data;
-  bool _mine = false;
+
+  /// „Für wen?“ — `null` = alle.
+  String? _who;
 
   @override
   void didChangeDependencies() {
@@ -99,9 +102,9 @@ class _ChoresPageState extends State<ChoresPage> {
     final states = ChoreRepository.ranked(data.chores, today)
         .where(
           (s) =>
-              !_mine ||
+              _who == null ||
               s.chore.assigneeId == null ||
-              s.chore.assigneeId == me,
+              s.chore.assigneeId == _who,
         )
         .toList();
     final due = states.where((s) => s.timing.isDue).toList();
@@ -113,13 +116,6 @@ class _ChoresPageState extends State<ChoresPage> {
       appBar: AppBar(
         title: Text(l10n.tabChores),
         actions: [
-          IconButton(
-            tooltip: l10n.wasteTitle,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => WastePage(data: data)),
-            ),
-          ),
           IconButton(
             tooltip: l10n.fairnessTitle,
             icon: const Icon(Icons.balance_outlined),
@@ -142,17 +138,15 @@ class _ChoresPageState extends State<ChoresPage> {
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(value: false, label: Text(l10n.choreAll)),
-                      ButtonSegment(value: true, label: Text(l10n.choreMine)),
-                    ],
-                    selected: {_mine},
-                    onSelectionChanged: (v) => setState(() => _mine = v.first),
+                if (data.members.length > 1)
+                  ProfileFilterBar(
+                    members: data.members,
+                    me: me,
+                    selected: _who,
+                    allLabel: l10n.choreAll,
+                    meLabel: l10n.choreMine,
+                    onSelected: (id) => setState(() => _who = id),
                   ),
-                ),
                 WasteSoonCard(data: data),
                 if (states.isEmpty)
                   EmptyState(
