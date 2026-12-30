@@ -1,0 +1,8 @@
+Erste Version von Haushalt:
+• Aufgaben mit Frische-Balken, reihum oder fest zugeteilt
+• Wäsche: Waschgang starten, Erinnerung bei Ende, aufhängen und wegräumen
+• Müllkalender mit Erinnerung am Vorabend, auch aus .ics
+• Profile für alle – Erwachsene, Kinder, Haustiere
+• Fair verteilen, auf Wunsch mit KI-Vorschlag
+• Teilen im WLAN per QR-Code oder über euren eigenen Familienserver (Ende-zu-Ende-verschlüsselt)
+• Widgets und Wear-OS-Uhr

@@ -1,0 +1,8 @@
+First release of Household:
+• Chores with freshness bars, rotating or assigned
+• Laundry: start a load, get reminded when it is done, hang up and put away
+• Bin calendar with a reminder the evening before, also from .ics
+• Profiles for everyone – adults, children, pets
+• Share fairly, optionally with an AI suggestion
+• Share over Wi-Fi via QR code or through your own family server (end-to-end encrypted)
+• Widgets and Wear OS watch

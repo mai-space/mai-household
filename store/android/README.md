@@ -12,15 +12,18 @@ Haupt-Store-Eintrag). Deutsch ist die Standardsprache, Englisch eine
 | App-Symbol | `icon_512.png` (512 × 512, ohne Transparenz) | — |
 | Feature-Grafik | `feature_graphic_de.png`, `feature_graphic_en.png` (1024 × 500) | — |
 | Smartphone-Screenshots | `screenshots/de/*.png`, `screenshots/en/*.png` (1080 × 1920, 8 Stück) | 2–8 |
+| Versionshinweise („Neuerungen“) | `de/release_notes.txt`, `en/release_notes.txt` | 500 Zeichen |
 
-> **Vor dem nächsten Release erneuern:** Screenshots und Feature-Grafiken
-> zeigen noch den Stand vor der Neuausrichtung (mit Einkauf und Küche, die
-> jetzt in *Meal Prep* stecken). Das Werkzeug `tool/store_screenshots` wurde
-> dabei entfernt und muss für die neuen Bildschirme (Heute · Aufgaben ·
-> Wäsche · Müll · Fair verteilen · Familie & Familienserver) neu geschrieben
-> werden; die alte Fassung liegt in der Git-Historie (Commit `5574dbf`).
+Die Screenshots in der Reihenfolge der Dateinamen hochladen:
 
-Die Screenshots in der Reihenfolge der Dateinamen hochladen.
+1. Heute (Müll für morgen, laufende Wäsche, fällige Aufgaben)
+2. Aufgaben mit Frische-Balken und Filter nach Person
+3. Wer hat was gemacht
+4. Fair verteilen (Vorschlag ohne KI)
+5. Wäsche
+6. Müllkalender
+7. Familie & Einstellungen (Profile für Erwachsene, Kind, Haustier)
+8. Familienserver verbinden
 
 Weitere Angaben:
 
@@ -33,20 +36,24 @@ Weitere Angaben:
 
 - **Screenshots:** gerendert aus den echten Bildschirmen der App per
   Flutter-Widget-Test, ohne Gerät — mit frei erfundenen Beispieldaten
-  (Haushalt „Lena“, „Tom“, „Mia“) in einer In-Memory-Datenbank. Es sind
+  (Familie „Lena“, „Tom“, Kind „Mia“, Hund „Bruno“) in einer
+  In-Memory-Datenbank. Es sind
   keine echten Nutzerdaten enthalten. Keine Statusleiste, da kein echtes
   Gerät. Datumsangaben entsprechen dem Tag der Erzeugung.
 - **Icon und Feature-Grafik:** aus `assets/branding/logo.svg` und den
   Screenshots per Chromium gerendert. Das Icon hat eckige Ecken mit Rand —
   Google Play rundet es selbst ab.
 
-Neu erzeugen (aus dem Repo-Wurzelordner, sobald das Werkzeug wieder da ist):
+Neu erzeugen (aus dem Repo-Wurzelordner):
 
 ```bash
 flutter test tool/store_screenshots/store_screenshots_test.dart
 ROBOTO_DIR="$(dirname "$(which flutter)")/cache/artifacts/material_fonts" \
   node tool/store_screenshots/render_graphics.mjs   # braucht Playwright
 ```
+
+Das Skript erzeugt auch `icon_512.png` neu; ist das Bild gleich geblieben,
+die Änderung einfach verwerfen (`git checkout store/android/icon_512.png`).
 
 Die Texte beschreiben nur, was die App tatsächlich kann. Bei neuen
 Funktionen Texte und Screenshots hier mitpflegen.
