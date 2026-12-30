@@ -56,7 +56,7 @@ class WatchContentTest {
 
     @Test
     fun checkedChoresDoNotCount() {
-        val m = WatchContent.build(snapshot, Section.CHORES, today) { kind, id -> kind == KIND_CHORE && id == "c1" }
+        val m = WatchContent.build(snapshot, Section.CHORES, today, checked = { kind, id -> kind == KIND_CHORE && id == "c1" })
         assertTrue(m.rows[0].checked)
         assertEquals(1, m.open)
         assertEquals("Pflanzen gießen", m.line)
